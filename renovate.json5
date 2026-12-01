@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "prHourlyLimit": 0,
+  "dependencyDashboardApproval": true,
 
   "kubernetes": {
     "managerFilePatterns": [
@@ -32,6 +33,13 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "TRaSH media suite",
       "groupSlug": "trash-media-suite"
+    },
+    {
+      "description": "Avoids qbittorrent using an ancient version named after a version of ubuntu",
+      "matchPackageNames": [
+        "lscr.io/linuxserver/qbittorrent"
+      ],
+      "allowedVersions": "<20"
     }
   ]
 }
