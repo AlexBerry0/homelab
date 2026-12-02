@@ -9,3 +9,6 @@ result-*
 *.dec.yaml
 *.unenc.yaml
 *.bak
+
+# Direnv environment
+.direnv/

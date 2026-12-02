@@ -18,5 +18,25 @@
         ];
       };
     };
+    devShells = nixpkgs.lib.genAttrs ["aarch64-darwin" "x86_64-linux"] (system: let
+      pkgs = nixpkgs.legacyPackages.${system};
+    in {
+      default = pkgs.mkShellNoCC {
+        packages = [
+          pkgs.kubectl
+          pkgs.kustomize
+          pkgs.kustomize-sops
+          pkgs.kubeconform
+          pkgs.kubernetes-helm
+          pkgs.argocd
+          pkgs.sops
+          pkgs.age
+          pkgs.just
+          pkgs.alejandra
+          pkgs.gitleaks
+          pkgs.nixos-anywhere
+        ];
+      };
+    });
   };
 }
