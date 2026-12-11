@@ -1,0 +1,22 @@
+# Admin page (Homepage). Written by Claude under the dashboard exception; see
+# ai/drafts/dashboard/README.md. Reachable only from the lab LAN (and Tailscale,
+# which arrives SNATed from the gateway's LAN address).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dashboards
+
+resources:
+  - ./admin-page.yaml
+
+configMapGenerator:
+  - name: admin-page-config
+    files:
+      - config/settings.yaml
+      - config/services.yaml
+      - config/widgets.yaml
+      - config/bookmarks.yaml
+      - config/kubernetes.yaml
+      - config/docker.yaml
+
+generators:
+  - ./secret-generator.yaml

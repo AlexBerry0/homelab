@@ -1,0 +1,264 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-page
+---
+# Read-only, and only what the cluster/node widgets and pod status need.
+# Deliberately NO access to Secrets, ConfigMaps, Ingresses or anything writable.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: admin-page-read
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces", "pods", "nodes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["nodes", "pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-page-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: admin-page-read
+subjects:
+  - kind: ServiceAccount
+    name: admin-page
+    namespace: dashboards
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-page
+  labels:
+    app: admin-page
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: admin-page
+  template:
+    metadata:
+      labels:
+        app: admin-page
+    spec:
+      serviceAccountName: admin-page
+      automountServiceAccountToken: true   # needed for the cluster widgets (read-only role above)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: homepage
+          image: ghcr.io/gethomepage/homepage:v2.9.1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: MY_POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            # The pod IP is needed for the kubelet's probes (Homepage docs).
+            - name: HOMEPAGE_ALLOWED_HOSTS
+              value: "$(MY_POD_IP):3000,admin.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_JELLYFIN_URL
+              value: "http://jellyfin.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_JELLYFIN_API
+              value: "http://jellyfin.media.svc.cluster.local:8096"
+            - name: HOMEPAGE_VAR_SEERR_URL
+              value: "http://jellyseerr.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_SEERR_API
+              value: "http://jellyseerr.media.svc.cluster.local:5055"
+            - name: HOMEPAGE_VAR_SONARR_URL
+              value: "http://sonarr.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_SONARR_API
+              value: "http://sonarr.media.svc.cluster.local:8989"
+            - name: HOMEPAGE_VAR_RADARR_URL
+              value: "http://radarr.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_RADARR_API
+              value: "http://radarr.media.svc.cluster.local:7878"
+            - name: HOMEPAGE_VAR_PROWLARR_URL
+              value: "http://prowlarr.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_PROWLARR_API
+              value: "http://prowlarr.media.svc.cluster.local:9696"
+            - name: HOMEPAGE_VAR_QBIT_URL
+              value: "http://qbit.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_QBIT_API
+              value: "http://qbittorrent.media.svc.cluster.local:8080"
+            - name: HOMEPAGE_VAR_HA_URL
+              value: "http://homeassistant.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_HA_API
+              value: "http://homeassistant.household.svc.cluster.local:8123"
+            - name: HOMEPAGE_VAR_MEALIE_URL
+              value: "http://mealie.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_MEALIE_API
+              value: "http://mealie.household.svc.cluster.local:9000"
+            - name: HOMEPAGE_VAR_GRAFANA_URL
+              value: "http://grafana.10.0.0.10.nip.io"
+            - name: HOMEPAGE_VAR_GRAFANA_API
+              value: "http://grafana.monitoring.svc.cluster.local"
+            - name: HOMEPAGE_VAR_ARGO_URL
+              value: "http://localhost:8080"
+            - name: HOMEPAGE_VAR_ARGO_API
+              value: "http://argocd-server.argocd.svc.cluster.local"
+            - name: HOMEPAGE_VAR_TRAEFIK_URL
+              value: "http://localhost:9000/dashboard/"
+            - name: HOMEPAGE_VAR_TRAEFIK_API
+              value: "http://traefik-api.traefik.svc.cluster.local:8080"
+            - name: HOMEPAGE_VAR_GLUETUN_API
+              value: "http://gluetun-control.media.svc.cluster.local:8000"
+            - name: HOMEPAGE_VAR_VM_API
+              value: "http://victoriametrics-victoria-metrics-single-server.monitoring.svc.cluster.local:8428"
+            - name: HOMEPAGE_VAR_QBIT_USER
+              value: "admin"
+            - name: HOMEPAGE_VAR_GRAFANA_USER
+              value: "homepage"
+            - name: HOMEPAGE_VAR_METRIC1_LABEL
+              value: "Pods running"
+            - name: HOMEPAGE_VAR_METRIC1_QUERY
+              value: "sum(kubelet_running_pods)"
+            - name: HOMEPAGE_VAR_METRIC2_LABEL
+              value: "Containers"
+            - name: HOMEPAGE_VAR_METRIC2_QUERY
+              value: "sum(kubelet_running_containers{container_state='running'})"
+            - name: HOMEPAGE_VAR_METRIC3_LABEL
+              value: "CPU cores used"
+            - name: HOMEPAGE_VAR_METRIC3_QUERY
+              value: "sum(rate(container_cpu_usage_seconds_total{container!=''}[5m]))"
+            - name: HOMEPAGE_VAR_METRIC4_LABEL
+              value: "Memory used"
+            - name: HOMEPAGE_VAR_METRIC4_QUERY
+              value: "sum(container_memory_working_set_bytes{container!=''})"
+            - name: HOMEPAGE_FILE_JELLYFIN_KEY
+              value: /run/secrets/admin-page/jellyfin-key
+            - name: HOMEPAGE_FILE_SEERR_KEY
+              value: /run/secrets/admin-page/seerr-key
+            - name: HOMEPAGE_FILE_SONARR_KEY
+              value: /run/secrets/admin-page/sonarr-key
+            - name: HOMEPAGE_FILE_RADARR_KEY
+              value: /run/secrets/admin-page/radarr-key
+            - name: HOMEPAGE_FILE_PROWLARR_KEY
+              value: /run/secrets/admin-page/prowlarr-key
+            - name: HOMEPAGE_FILE_QBIT_PASSWORD
+              value: /run/secrets/admin-page/qbit-password
+            - name: HOMEPAGE_FILE_GLUETUN_KEY
+              value: /run/secrets/admin-page/gluetun-key
+            - name: HOMEPAGE_FILE_ARGO_KEY
+              value: /run/secrets/admin-page/argo-key
+            - name: HOMEPAGE_FILE_GRAFANA_PASSWORD
+              value: /run/secrets/admin-page/grafana-password
+            - name: HOMEPAGE_FILE_HA_TOKEN
+              value: /run/secrets/admin-page/ha-token
+            - name: HOMEPAGE_FILE_MEALIE_KEY
+              value: /run/secrets/admin-page/mealie-key
+          livenessProbe:
+            httpGet:
+              path: /api/healthcheck
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/healthcheck
+              port: http
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          volumeMounts:
+            - name: config
+              mountPath: /app/config/settings.yaml
+              subPath: settings.yaml
+            - name: config
+              mountPath: /app/config/services.yaml
+              subPath: services.yaml
+            - name: config
+              mountPath: /app/config/widgets.yaml
+              subPath: widgets.yaml
+            - name: config
+              mountPath: /app/config/bookmarks.yaml
+              subPath: bookmarks.yaml
+            - name: config
+              mountPath: /app/config/kubernetes.yaml
+              subPath: kubernetes.yaml
+            - name: config
+              mountPath: /app/config/docker.yaml
+              subPath: docker.yaml
+            - name: logs
+              mountPath: /app/config/logs
+            - name: secrets
+              mountPath: /run/secrets/admin-page
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: admin-page-config
+        - name: logs
+          emptyDir: {}
+        - name: secrets
+          secret:
+            secretName: admin-page-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-page
+spec:
+  selector:
+    app: admin-page
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+---
+# Lab-only. NOTE: Traefik only sees the real client IP if its Service uses
+# externalTrafficPolicy: Local (a change to the Traefik app, not made here).
+# Until then every request looks like it comes from inside the cluster and this
+# blocks everyone: it fails closed, which is the safe direction.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: lab-only
+spec:
+  ipAllowList:
+    sourceRange:
+      - 10.0.0.0/24
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: admin-page
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: dashboards-lab-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: admin.10.0.0.10.nip.io
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: admin-page
+                port:
+                  name: http

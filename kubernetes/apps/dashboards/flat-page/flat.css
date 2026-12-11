@@ -1,0 +1,39 @@
+/* flat.css: styles for the flatmate page's own HTML (classes all start with flat-). */
+.flat-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin:1rem 0 .5rem; }
+.flat-hello { font-size:2.4rem; font-weight:700; line-height:1.1; color:var(--color-text-highlight); }
+.flat-weather { display:flex; flex-direction:column; align-items:flex-end; gap:.15rem; }
+.flat-temp { font-size:1.6rem; font-weight:600; color:var(--color-text-highlight); }
+
+.flat-tiles { display:grid; grid-template-columns:1fr; gap:.75rem; }
+@media (min-width: 700px) { .flat-tiles { grid-template-columns:repeat(3, 1fr); } }
+.flat-tile { display:flex; align-items:center; gap:1rem; padding:1.1rem 1.2rem; border-radius:14px;
+  background:var(--color-widget-background); border:1px solid var(--color-widget-content-border);
+  transition:transform .12s ease, border-color .12s ease; }
+.flat-tile:hover { transform:translateY(-2px); border-color:var(--color-primary); }
+.flat-tile img { width:46px; height:46px; flex-shrink:0; }
+.flat-tile-title { font-size:1.35rem; font-weight:700; color:var(--color-text-highlight); }
+.flat-tile-sub { font-size:.9rem; color:var(--color-text-subdue); margin-top:.15rem; }
+@media (min-width: 700px) { .flat-tile { flex-direction:column; align-items:flex-start; text-align:left; } }
+
+.flat-posters { display:flex; gap:.8rem; overflow-x:auto; padding-bottom:.4rem; scroll-snap-type:x mandatory; }
+.flat-poster { flex:0 0 auto; width:118px; scroll-snap-align:start; }
+.flat-poster img { width:118px; height:177px; object-fit:cover; border-radius:10px; display:block;
+  background:var(--color-widget-content-border); transition:transform .12s ease; }
+.flat-poster:hover img { transform:scale(1.04); }
+.flat-poster-name { font-size:.85rem; margin-top:.4rem; color:var(--color-text-highlight); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.flat-poster-year { font-size:.75rem; }
+
+.flat-help { padding:.55rem 0; border-bottom:1px solid var(--color-widget-content-border); }
+.flat-help summary { cursor:pointer; color:var(--color-text-highlight); }
+.flat-help p { margin:.5rem 0 .2rem; }
+.flat-foot { margin-top:1rem; font-size:.85rem; }
+
+/* Friendlier than Glance's default monospace for a non-technical audience */
+body, input, button { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* Tiles as real cards rather than cells of one box */
+.flat-tile { background:var(--color-widget-background-highlight); box-shadow:0 2px 10px rgba(0,0,0,.25); }
+.flat-tile-title { font-size:1.5rem; }
+.flat-tile-sub { font-size:.95rem; line-height:1.35; }
+.flat-hello { font-size:2.8rem; letter-spacing:-.02em; }

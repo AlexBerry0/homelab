@@ -1,0 +1,21 @@
+# Flatmate page (Glance). Written by Claude under the dashboard exception; see
+# ai/drafts/dashboard/README.md for the design and preview notes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dashboards
+
+resources:
+  - ./flat-page.yaml
+
+# Config as files -> ConfigMaps with a content hash in the name, so any edit
+# rolls the pod automatically.
+configMapGenerator:
+  - name: flat-page-config
+    files:
+      - glance.yml
+  - name: flat-page-assets
+    files:
+      - flat.css
+
+generators:
+  - ./secret-generator.yaml

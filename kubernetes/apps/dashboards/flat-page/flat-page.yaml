@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flat-page
+  labels:
+    app: flat-page
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: flat-page
+  template:
+    metadata:
+      labels:
+        app: flat-page
+    spec:
+      # The flatmates' page gets no Kubernetes API access at all.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: glance
+          image: glanceapp/glance:v0.8.8
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GLANCE_HOST
+              value: "0.0.0.0"
+            - name: GLANCE_PORT
+              value: "8080"
+            - name: GLANCE_ASSETS
+              value: /app/assets
+            # Links the browser opens (hostnames follow review R2's quick fix).
+            - name: JELLYFIN_URL
+              value: http://jellyfin.10.0.0.10.nip.io
+            - name: REQUESTS_URL
+              value: http://jellyseerr.10.0.0.10.nip.io
+            - name: MEALIE_URL
+              value: http://mealie.10.0.0.10.nip.io
+            # In-cluster URLs Glance calls itself (never via the gateway).
+            - name: JELLYFIN_API
+              value: http://jellyfin.media.svc.cluster.local:8096
+            - name: JELLYFIN_CHECK
+              value: http://jellyfin.media.svc.cluster.local:8096/health
+            - name: REQUESTS_CHECK
+              value: http://jellyseerr.media.svc.cluster.local:5055/api/v1/status
+            - name: MEALIE_CHECK
+              value: http://mealie.household.svc.cluster.local:9000/api/app/about
+            # The view-only "flat-page" Jellyfin user (see README).
+            - name: JELLYFIN_USER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: flat-page-secrets
+                  key: jellyfin-user-id
+            - name: JELLYFIN_TOKEN_FILE
+              value: /run/secrets/flat-page/jellyfin-token
+          readinessProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            - name: assets
+              mountPath: /app/assets
+              readOnly: true
+            - name: secrets
+              mountPath: /run/secrets/flat-page
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: flat-page-config
+        - name: assets
+          configMap:
+            name: flat-page-assets
+        - name: secrets
+          secret:
+            secretName: flat-page-secrets
+            items:
+              - key: jellyfin-token
+                path: jellyfin-token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flat-page
+spec:
+  selector:
+    app: flat-page
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flat-page
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: flat.10.0.0.10.nip.io
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: flat-page
+                port:
+                  name: http

@@ -1,0 +1,180 @@
+# In the cluster these entries can come from Ingress annotations instead; they're
+# written out here so every widget's settings are reviewable in one place.
+- Watch & request:
+    - Jellyfin:
+        icon: jellyfin.svg
+        href: "{{HOMEPAGE_VAR_JELLYFIN_URL}}"
+        description: Streams and new additions
+        siteMonitor: "{{HOMEPAGE_VAR_JELLYFIN_API}}/health"
+        widget:
+          type: jellyfin
+          url: "{{HOMEPAGE_VAR_JELLYFIN_API}}"
+          key: "{{HOMEPAGE_FILE_JELLYFIN_KEY}}"
+          version: 2
+          enableBlocks: true
+          enableNowPlaying: true
+          enableUser: true
+          showEpisodeNumber: true
+          enableMediaControl: false
+    - Seerr:
+        icon: jellyseerr.svg
+        href: "{{HOMEPAGE_VAR_SEERR_URL}}"
+        description: Flatmate requests
+        siteMonitor: "{{HOMEPAGE_VAR_SEERR_API}}/api/v1/status"
+        widget:
+          type: seerr
+          url: "{{HOMEPAGE_VAR_SEERR_API}}"
+          key: "{{HOMEPAGE_FILE_SEERR_KEY}}"
+          fields: ["pending", "processing", "approved", "available"]
+
+- Library:
+    - Sonarr:
+        icon: sonarr.svg
+        href: "{{HOMEPAGE_VAR_SONARR_URL}}"
+        description: TV
+        siteMonitor: "{{HOMEPAGE_VAR_SONARR_API}}/ping"
+        widget:
+          type: sonarr
+          url: "{{HOMEPAGE_VAR_SONARR_API}}"
+          key: "{{HOMEPAGE_FILE_SONARR_KEY}}"
+          enableQueue: true
+    - Radarr:
+        icon: radarr.svg
+        href: "{{HOMEPAGE_VAR_RADARR_URL}}"
+        description: Films
+        siteMonitor: "{{HOMEPAGE_VAR_RADARR_API}}/ping"
+        widget:
+          type: radarr
+          url: "{{HOMEPAGE_VAR_RADARR_API}}"
+          key: "{{HOMEPAGE_FILE_RADARR_KEY}}"
+          enableQueue: true
+    - Prowlarr:
+        icon: prowlarr.svg
+        href: "{{HOMEPAGE_VAR_PROWLARR_URL}}"
+        description: Indexers
+        siteMonitor: "{{HOMEPAGE_VAR_PROWLARR_API}}/ping"
+        widget:
+          type: prowlarr
+          url: "{{HOMEPAGE_VAR_PROWLARR_API}}"
+          key: "{{HOMEPAGE_FILE_PROWLARR_KEY}}"
+
+- Downloads:
+    - qBittorrent:
+        icon: qbittorrent.svg
+        href: "{{HOMEPAGE_VAR_QBIT_URL}}"
+        description: Behind gluetun
+        widget:
+          type: qbittorrent
+          url: "{{HOMEPAGE_VAR_QBIT_API}}"
+          username: "{{HOMEPAGE_VAR_QBIT_USER}}"
+          password: "{{HOMEPAGE_FILE_QBIT_PASSWORD}}"
+          enableLeechProgress: true
+    - VPN exit (gluetun):
+        icon: gluetun.svg
+        description: Should never be your Mercury IP
+        widget:
+          type: gluetun
+          url: "{{HOMEPAGE_VAR_GLUETUN_API}}"
+          key: "{{HOMEPAGE_FILE_GLUETUN_KEY}}"
+          version: 2
+    - Workloads:
+        icon: mdi-kubernetes
+        description: Running on the node (kubelet metrics)
+        widget:
+          type: prometheusmetric
+          url: "{{HOMEPAGE_VAR_VM_API}}"
+          refreshInterval: 60000
+          metrics:
+            - label: "{{HOMEPAGE_VAR_METRIC1_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC1_QUERY}}"
+              format: { type: number }
+            - label: "{{HOMEPAGE_VAR_METRIC2_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC2_QUERY}}"
+              format: { type: number }
+
+- Platform:
+    - Argo CD:
+        icon: argo-cd.svg
+        href: "{{HOMEPAGE_VAR_ARGO_URL}}"
+        description: GitOps sync state
+        widget:
+          type: argocd
+          url: "{{HOMEPAGE_VAR_ARGO_API}}"
+          key: "{{HOMEPAGE_FILE_ARGO_KEY}}"
+          fields: ["apps", "synced", "outOfSync", "healthy"]
+    - Traefik:
+        icon: traefik.svg
+        href: "{{HOMEPAGE_VAR_TRAEFIK_URL}}"
+        description: Ingress
+        widget:
+          type: traefik
+          url: "{{HOMEPAGE_VAR_TRAEFIK_API}}"
+    - Grafana:
+        icon: grafana.svg
+        href: "{{HOMEPAGE_VAR_GRAFANA_URL}}"
+        description: Dashboards
+        widget:
+          type: grafana
+          version: 2
+          url: "{{HOMEPAGE_VAR_GRAFANA_API}}"
+          username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
+          password: "{{HOMEPAGE_FILE_GRAFANA_PASSWORD}}"
+    - Cluster usage:
+        icon: victoriametrics.svg
+        href: "{{HOMEPAGE_VAR_GRAFANA_URL}}"
+        description: From VictoriaMetrics
+        widget:
+          type: prometheusmetric
+          url: "{{HOMEPAGE_VAR_VM_API}}"
+          refreshInterval: 30000
+          metrics:
+            - label: "{{HOMEPAGE_VAR_METRIC3_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC3_QUERY}}"
+              format: { type: number, options: { maximumFractionDigits: 2 } }
+            - label: "{{HOMEPAGE_VAR_METRIC4_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC4_QUERY}}"
+              format: { type: bytes }
+
+- Household:
+    - Home Assistant:
+        icon: home-assistant.svg
+        href: "{{HOMEPAGE_VAR_HA_URL}}"
+        description: Appliances and camera
+        widget:
+          type: homeassistant
+          url: "{{HOMEPAGE_VAR_HA_API}}"
+          key: "{{HOMEPAGE_FILE_HA_TOKEN}}"
+          custom:
+            - state: sensor.washer_state
+            - state: sensor.dryer_state
+            - template: "{{ states.person|selectattr('state','equalto','home')|list|length }} / {{ states.person|list|length }}"
+              label: people home
+    - Mealie:
+        icon: mealie.svg
+        href: "{{HOMEPAGE_VAR_MEALIE_URL}}"
+        description: Recipes
+        widget:
+          type: mealie
+          url: "{{HOMEPAGE_VAR_MEALIE_API}}"
+          key: "{{HOMEPAGE_FILE_MEALIE_KEY}}"
+          version: 2
+
+- Upcoming:
+    - Releases:
+        icon: mdi-calendar-star
+        widget:
+          type: calendar
+          view: agenda
+          maxEvents: 8
+          previousDays: 1
+          showTime: true
+          timezone: Pacific/Auckland
+          integrations:
+            - type: sonarr
+              service_group: Library
+              service_name: Sonarr
+              baseUrl: "{{HOMEPAGE_VAR_SONARR_URL}}"
+            - type: radarr
+              service_group: Library
+              service_name: Radarr
+              baseUrl: "{{HOMEPAGE_VAR_RADARR_URL}}"

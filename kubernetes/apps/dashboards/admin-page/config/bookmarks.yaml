@@ -1,0 +1,35 @@
+- Repo:
+    - homelab:
+        - icon: si-github
+          href: https://github.com/AlexBerry0/homelab
+          description: main = what's deployed
+    - Renovate:
+        - icon: si-renovatebot
+          href: https://github.com/AlexBerry0/homelab/issues/10
+          description: Updates waiting for approval
+    - Actions:
+        - icon: si-githubactions
+          href: https://github.com/AlexBerry0/homelab/actions
+- Network:
+    - Asus router:
+        - icon: mdi-router-wireless
+          href: https://10.0.0.1:8443
+    - Tailscale:
+        - icon: si-tailscale
+          href: https://login.tailscale.com/admin/machines
+    - AirVPN:
+        - icon: mdi-vpn
+          href: https://airvpn.org/client/
+- Docs:
+    - Argo CD:
+        - icon: argo-cd.svg
+          href: https://argo-cd.readthedocs.io/en/stable/
+    - NixOS options:
+        - icon: si-nixos
+          href: https://search.nixos.org/options?channel=26.05
+    - k3s:
+        - icon: si-k3s
+          href: https://docs.k3s.io/
+    - Homepage:
+        - icon: homepage.png
+          href: https://gethomepage.dev/

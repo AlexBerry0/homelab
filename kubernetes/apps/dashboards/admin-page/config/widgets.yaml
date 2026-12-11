@@ -1,0 +1,28 @@
+- kubernetes:            # needs metrics-server (k3s ships it) + read-only RBAC
+    cluster:
+      show: true
+      cpu: true
+      memory: true
+      showLabel: true
+      label: cluster
+    nodes:
+      show: true
+      cpu: true
+      memory: true
+      showLabel: true
+- search:
+    provider: duckduckgo
+    target: _blank
+- openmeteo:
+    label: Christchurch
+    latitude: -43.53333
+    longitude: 172.63333
+    timezone: Pacific/Auckland
+    units: metric
+    cache: 15
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: medium
+      timeStyle: short
+      hourCycle: h23

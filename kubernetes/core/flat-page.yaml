@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flat-page
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "git@github.com:AlexBerry0/homelab.git"
+    targetRevision: main
+    path: kubernetes/apps/dashboards/flat-page
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: dashboards
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

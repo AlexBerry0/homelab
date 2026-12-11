@@ -1,0 +1,7 @@
+# Cluster mode = the pod's own read-only ServiceAccount (see admin-page.yaml).
+# Services are listed explicitly in services.yaml, so Ingress discovery is off,
+# and the ServiceAccount doesn't need to read Ingresses at all.
+mode: cluster
+ingress: false
+traefik: false
+gateway: false

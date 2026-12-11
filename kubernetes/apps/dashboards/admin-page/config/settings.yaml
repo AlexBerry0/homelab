@@ -1,0 +1,52 @@
+# Admin page v3: dense, live data (2026-12-05, after your critique)
+# Reachable only from the lab LAN / Tailscale (decided). Every URL and key is an env var:
+#   HOMEPAGE_VAR_*   non-secret (URLs)        HOMEPAGE_FILE_*  secrets read from files (SOPS)
+title: Homelab
+description: Yoga 6 · k3s · Argo CD
+theme: dark
+color: slate
+headerStyle: boxedWidgets
+cardBlur: md
+statusStyle: dot
+iconStyle: theme
+target: _blank
+instanceName: admin
+hideVersion: true
+disableUpdateCheck: true
+fullWidth: true
+useEqualHeights: true
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+  showSearchSuggestions: false
+layout:
+  Watch & request:
+    icon: mdi-play-circle
+    style: row
+    columns: 2
+  Library:
+    icon: mdi-bookshelf
+    style: row
+    columns: 3
+  Downloads:
+    icon: mdi-download-network
+    style: row
+    columns: 3
+  Platform:
+    icon: mdi-server
+    style: row
+    columns: 4
+  Household:
+    icon: mdi-home
+    style: row
+    columns: 2
+  Upcoming:
+    icon: mdi-calendar
+    style: row
+    columns: 1
+  Repo:
+    icon: si-github
+  Network:
+    icon: mdi-lan
+  Docs:
+    icon: mdi-book-open-variant

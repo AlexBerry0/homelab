@@ -1,0 +1,161 @@
+# Flatmate page, v4: "polished minimal" (based on v1 + your critique, 2026-12-05)
+#
+# One phone-first column. No Home Assistant, no flat info, no cluster access.
+# All URLs come from env vars, so the same file runs in the cluster and in the preview:
+#   JELLYFIN_URL / REQUESTS_URL / MEALIE_URL  public links the browser opens
+#   JELLYFIN_API, *_CHECK                     in-cluster URLs Glance calls server-side
+#   JELLYFIN_USER_ID + JELLYFIN_TOKEN_FILE    a NON-admin, view-only Jellyfin user
+#     ("flat-page") used only for "New on the server". The token is read from a
+#     file (SOPS secret) and never reaches the browser; Glance fetches server-side.
+server:
+  host: ${GLANCE_HOST}              # 0.0.0.0 in the pod; 127.0.0.1 for the local preview
+  port: ${GLANCE_PORT}
+  proxied: true
+  assets-path: ${GLANCE_ASSETS}     # holds flat.css (a ConfigMap in the cluster)
+
+document:
+  head: |
+    <script>
+      // Time-of-day greeting. Glance loads page content after the document,
+      // so wait for the element to exist.
+      (function () {
+        function set() {
+          var el = document.getElementById("greeting");
+          if (!el) return false;
+          var h = new Date().getHours();
+          el.textContent = h < 5 ? "Up late?" : h < 12 ? "Morning" : h < 18 ? "Afternoon" : "Evening";
+          return true;
+        }
+        var t = setInterval(function () { if (set()) clearInterval(t); }, 100);
+      })();
+    </script>
+
+branding:
+  app-name: "Flat"
+  logo-text: "🏠"
+  hide-footer: true
+  app-background-color: "#16181d"
+
+theme:
+  background-color: 225 14 11
+  primary-color: 157 55 62
+  positive-color: 157 55 62
+  negative-color: 0 75 65
+  contrast-multiplier: 1.15
+  disable-picker: true
+  custom-css-file: /assets/flat.css
+
+pages:
+  - name: Home
+    width: slim
+    hide-desktop-navigation: true
+    columns:
+      - size: full
+        widgets:
+          # 1. Greeting + one-line forecast (Open-Meteo, no key needed)
+          - type: custom-api
+            hide-header: true
+            frameless: true
+            cache: 30m
+            url: https://api.open-meteo.com/v1/forecast
+            parameters:
+              latitude: "-43.5333"
+              longitude: "172.6333"
+              current: temperature_2m,weather_code
+              daily: temperature_2m_max,temperature_2m_min,precipitation_probability_max
+              timezone: Pacific/Auckland
+              forecast_days: "1"
+            template: |
+              {{ $code := .JSON.Int "current.weather_code" }}
+              {{ $icon := "☁️" }}
+              {{ if eq $code 0 }}{{ $icon = "☀️" }}{{ else if le $code 2 }}{{ $icon = "🌤️" }}{{ else if le $code 3 }}{{ $icon = "☁️" }}{{ else if le $code 48 }}{{ $icon = "🌫️" }}{{ else if le $code 67 }}{{ $icon = "🌧️" }}{{ else if le $code 77 }}{{ $icon = "🌨️" }}{{ else if le $code 82 }}{{ $icon = "🌦️" }}{{ else }}{{ $icon = "⛈️" }}{{ end }}
+              <div class="flat-hero">
+                <div class="flat-hello"><span id="greeting">Hi</span> 👋</div>
+                <div class="flat-weather">
+                  <span class="flat-temp">{{ $icon }} {{ .JSON.Float "current.temperature_2m" | toInt }}°</span>
+                  <span class="color-subdue">high {{ .JSON.Float "daily.temperature_2m_max.0" | toInt }}° · low {{ .JSON.Float "daily.temperature_2m_min.0" | toInt }}° · {{ .JSON.Int "daily.precipitation_probability_max.0" }}% rain</span>
+                </div>
+              </div>
+
+          # 2. One search box: finds shows/films in Seerr (search there, request in one click)
+          - type: search
+            hide-header: true
+            search-engine: ${REQUESTS_URL}/search?query={QUERY}
+            placeholder: Find something to watch…
+            new-tab: true
+
+          # 3. The three things flatmates actually use
+          - type: html
+            hide-header: true
+            frameless: true
+            source: |
+              <div class="flat-tiles">
+                <a class="flat-tile" href="${JELLYFIN_URL}" target="_blank">
+                  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="">
+                  <div><div class="flat-tile-title">Watch</div><div class="flat-tile-sub">Films and shows on the flat server</div></div>
+                </a>
+                <a class="flat-tile" href="${REQUESTS_URL}" target="_blank">
+                  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyseerr.svg" alt="">
+                  <div><div class="flat-tile-title">Request</div><div class="flat-tile-sub">Ask for something that isn't there yet</div></div>
+                </a>
+                <a class="flat-tile" href="${MEALIE_URL}" target="_blank">
+                  <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="">
+                  <div><div class="flat-tile-title">Recipes</div><div class="flat-tile-sub">Meal plans and the shared shopping list</div></div>
+                </a>
+              </div>
+
+          # 4. Status: invisible when everything works, a plain warning when it doesn't
+          - type: monitor
+            hide-header: true
+            show-failing-only: true
+            cache: 1m
+            sites:
+              - title: Watch (Jellyfin) isn't responding
+                url: ${JELLYFIN_URL}
+                check-url: ${JELLYFIN_CHECK}
+              - title: Requests (Seerr) isn't responding
+                url: ${REQUESTS_URL}
+                check-url: ${REQUESTS_CHECK}
+              - title: Recipes (Mealie) isn't responding
+                url: ${MEALIE_URL}
+                check-url: ${MEALIE_CHECK}
+
+          # 5. New on the server: posters, newest first (server-side fetch, view-only user)
+          - type: custom-api
+            title: New on the server
+            cache: 15m
+            url: ${JELLYFIN_API}/Users/${JELLYFIN_USER_ID}/Items/Latest
+            headers:
+              Authorization: MediaBrowser Token="${readFileFromEnv:JELLYFIN_TOKEN_FILE}"
+              Accept: application/json
+            parameters:
+              Limit: "12"
+              Fields: ProductionYear
+              EnableImages: "true"
+            template: |
+              {{ $items := .JSON.Array "" }}
+              {{ if eq (len $items) 0 }}
+                <p class="color-subdue">Nothing new yet. Request something above!</p>
+              {{ else }}
+              <div class="flat-posters">
+                {{ range $items }}
+                <a class="flat-poster" href="${JELLYFIN_URL}/web/#/details?id={{ .String "Id" }}" target="_blank" title="{{ .String "Name" }}">
+                  <img loading="lazy" src="${JELLYFIN_URL}/Items/{{ .String "Id" }}/Images/Primary?fillHeight=330&quality=85" alt="">
+                  <div class="flat-poster-name">{{ .String "Name" }}</div>
+                  <div class="flat-poster-year color-subdue">{{ .Int "ProductionYear" }}</div>
+                </a>
+                {{ end }}
+              </div>
+              {{ end }}
+
+          # 6. Help, folded away until needed
+          - type: html
+            title: How do I…
+            source: |
+              <details class="flat-help"><summary>Watch on the TV or my phone?</summary>
+                <p>Install the <strong>Jellyfin</strong> app, choose "Add server" and enter <code>${JELLYFIN_URL}</code>. Ask Alex for an account.</p></details>
+              <details class="flat-help"><summary>Get a show or film that isn't there?</summary>
+                <p>Search above or open <a href="${REQUESTS_URL}" target="_blank">Request</a>, sign in with your Jellyfin account and press <strong>Request</strong>. It usually turns up within the hour.</p></details>
+              <details class="flat-help"><summary>Use the shopping list?</summary>
+                <p>Open <a href="${MEALIE_URL}" target="_blank">Recipes</a> → Shopping lists. It's shared, so everyone sees the same list.</p></details>
+              <p class="flat-foot color-subdue">Something not working? Tell Alex.</p>

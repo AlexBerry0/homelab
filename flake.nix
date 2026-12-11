@@ -3,11 +3,14 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    disko.url = "github:nix-community/disko/v1.13.0";
+    disko.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
     self,
     nixpkgs,
+    disko,
     ...
   }: {
     nixosConfigurations = {
@@ -15,6 +18,13 @@
         system = "aarch64-linux";
         modules = [
           ./nix/hosts/sandbox/default.nix
+        ];
+      };
+      yoga6 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          disko.nixosModules.disko
+          ./nix/hosts/yoga6
         ];
       };
     };

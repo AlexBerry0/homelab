@@ -1,0 +1,49 @@
+{...}: {
+  imports = [
+    ./hardware-configuration.nix
+    ./disko.nix
+    ../../modules/base.nix
+    ../../modules/k3s-server.nix
+  ];
+
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  hardware.enableRedistributableFirmware = true;
+
+  networking = {
+    hostName = "yoga6";
+    useNetworkd = true;
+    useDHCP = false;
+    interfaces.lan0.ipv4.addresses = [
+      {
+        address = "10.0.0.10";
+        prefixLength = 24;
+      }
+    ];
+    defaultGateway = {
+      address = "10.0.0.1";
+      interface = "lan0"; # required with networkd
+    };
+    nameservers = ["10.0.0.1"];
+    firewall.interfaces.lan0.allowedTCPPorts = [22 80 443 6443];
+    wireless.enable = false;
+  };
+
+  # USB NIC names change with the port; pin adapter A to `lan0` by its MAC.
+  systemd.network.links."10-lan0" = {
+    matchConfig.MACAddress = "00:e0:4c:68:02:a0";
+    linkConfig.Name = "lan0";
+  };
+
+  services.k3s.nodeIP = "10.0.0.10";
+
+  # Laptop as a server: keep running with the lid shut, hold the battery at ~60%.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
+  systemd.tmpfiles.rules = ["w /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode - - - - 1"];
+
+  system.stateVersion = "26.05";
+}
