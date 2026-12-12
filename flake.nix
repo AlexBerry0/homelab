@@ -17,16 +17,11 @@
     ...
   }: {
     nixosConfigurations = {
-      sandbox = nixpkgs.lib.nixosSystem {
-        system = "aarch64-linux";
-        modules = [
-          ./nix/hosts/sandbox/default.nix
-        ];
-      };
       yoga6 = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
           disko.nixosModules.disko
+          sops-nix.nixosModules.sops
           ./nix/hosts/yoga6
         ];
       };

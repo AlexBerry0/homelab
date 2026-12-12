@@ -4,6 +4,7 @@
     ./disko.nix
     ../../modules/base.nix
     ../../modules/k3s-agent.nix
+    ../../modules/break-glass.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -39,6 +40,6 @@
   services.k3s.nodeIP = "10.0.0.12";
   # The linuxserver containers run as UID/GID 1000, and the new filesystem's root is root:root
   systemd.tmpfiles.rules = ["d /srv/media 0775 1000 1000 -"];
-
+  systemd.network.networks."40-lan0".networkConfig.IgnoreCarrierLoss = true;
   system.stateVersion = "26.05";
 }

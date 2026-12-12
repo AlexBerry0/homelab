@@ -1,5 +1,5 @@
 creation_rules:
   - path_regex: ^nix/secrets/.*\.yaml$
-    age: "age1xdwunn0s970x5c7n2hwtv2yxvjg3pxj7mfm8rxlvplusj8zlx5dsqpaswu,age1d00mqxslkmplvsza6lnwtlty0nx05npcnzjaut7g6kywge8lk4eqfayc7z"
+    age: "age1xdwunn0s970x5c7n2hwtv2yxvjg3pxj7mfm8rxlvplusj8zlx5dsqpaswu,age1d00mqxslkmplvsza6lnwtlty0nx05npcnzjaut7g6kywge8lk4eqfayc7z,age1lguwun2ud5tcce9c74ksjh7u75a5pn47yhy278xwwkqwdxl0wvaquz5ucv"
   - path_regex: .*\.enc\.ya?ml$
     age: "age1xdwunn0s970x5c7n2hwtv2yxvjg3pxj7mfm8rxlvplusj8zlx5dsqpaswu"

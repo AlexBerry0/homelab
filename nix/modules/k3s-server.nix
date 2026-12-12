@@ -6,5 +6,6 @@
     disable = ["traefik"];
     clusterInit = true;
     gracefulNodeShutdown.enable = true;
+    extraFlags = ["--kube-controller-manager-arg=terminated-pod-gc-threshold=10"];
   };
 }

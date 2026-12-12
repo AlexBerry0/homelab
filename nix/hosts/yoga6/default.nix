@@ -4,6 +4,7 @@
     ./disko.nix
     ../../modules/base.nix
     ../../modules/k3s-server.nix
+    ../../modules/break-glass.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -37,6 +38,7 @@
   };
 
   services.k3s.nodeIP = "10.0.0.10";
+  services.k3s.nodeLabel = ["svccontroller.k3s.cattle.io/enablelb=true"];
 
   # Laptop as a server: keep running with the lid shut, hold the battery at ~60%.
   services.logind.settings.Login = {
@@ -44,6 +46,7 @@
     HandleLidSwitchExternalPower = "ignore";
     HandleLidSwitchDocked = "ignore";
   };
+  systemd.network.networks."40-lan0".networkConfig.IgnoreCarrierLoss = true;
   services.udev.extraRules = ''
     SUBSYSTEM=="power_supply", KERNEL=="BAT1", ACTION=="add|change", ATTR{charge_types}=="[[]Standard]*", ATTR{charge_types}="Long_Life"
   '';
