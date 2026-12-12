@@ -19,6 +19,8 @@ spec:
             storageClassName: local-path
             size: 5Gi
           retentionPeriod: 14d
+          scrape:
+            enabled: true
           resources:
             requests:
               memory: 64Mi
