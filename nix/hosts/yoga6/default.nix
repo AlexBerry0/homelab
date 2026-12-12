@@ -31,7 +31,7 @@
 
   # USB NIC names change with the port; pin adapter A to `lan0` by its MAC.
   systemd.network.links."10-lan0" = {
-    matchConfig.MACAddress = "00:e0:4c:68:02:a0";
+    matchConfig.MACAddress = "00:e0:4c:68:02:ba";
     linkConfig.Name = "lan0";
   };
 
