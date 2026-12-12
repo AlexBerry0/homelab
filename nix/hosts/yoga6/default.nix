@@ -25,7 +25,8 @@
       interface = "lan0"; # required with networkd
     };
     nameservers = ["10.0.0.1"];
-    firewall.interfaces.lan0.allowedTCPPorts = [22 80 443 6443];
+    firewall.interfaces.lan0.allowedTCPPorts = [22 80 443 6443 10250];
+    firewall.interfaces.lan0.allowedUDPPorts = [8472];
     wireless.enable = false;
   };
 

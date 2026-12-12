@@ -5,12 +5,15 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     disko.url = "github:nix-community/disko/v1.13.0";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
     self,
     nixpkgs,
     disko,
+    sops-nix,
     ...
   }: {
     nixosConfigurations = {
@@ -25,6 +28,14 @@
         modules = [
           disko.nixosModules.disko
           ./nix/hosts/yoga6
+        ];
+      };
+      desktop1 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          sops-nix.nixosModules.sops
+          disko.nixosModules.disko
+          ./nix/hosts/desktop1
         ];
       };
     };
