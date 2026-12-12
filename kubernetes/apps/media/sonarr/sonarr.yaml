@@ -12,21 +12,6 @@ spec:
   accessModes:
     - ReadWriteOnce
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: media-data
-  namespace: media
-spec:
-  resources:
-    requests:
-      storage: 5Gi
-  volumeMode: Filesystem
-  storageClassName: local-path
-  accessModes:
-    - ReadWriteOnce
-
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -71,7 +56,7 @@ spec:
             claimName: sonarr-data
         - name: media-data
           persistentVolumeClaim:
-            claimName: media-data
+            claimName: media
 ---
 apiVersion: v1
 kind: Service

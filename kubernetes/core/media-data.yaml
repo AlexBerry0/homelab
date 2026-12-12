@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: media-data
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/AlexBerry0/homelab.git"
+    targetRevision: main
+    path: kubernetes/apps/media/media-data
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: media
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

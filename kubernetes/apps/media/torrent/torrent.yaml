@@ -113,7 +113,7 @@ spec:
             claimName: qbittorrent-config
         - name: media-data
           persistentVolumeClaim:
-            claimName: media-data
+            claimName: media
 ---
 apiVersion: v1
 kind: Service

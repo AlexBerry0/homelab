@@ -56,7 +56,7 @@ spec:
             claimName: jellyfin-config
         - name: media-data
           persistentVolumeClaim:
-            claimName: media-data
+            claimName: media
 ---
 apiVersion: v1
 kind: Service
