@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: "git@github.com:AlexBerry0/homelab.git"
+    repoURL: "https://github.com/AlexBerry0/homelab.git"
     targetRevision: main
     path: kubernetes/apps/media/radarr
   destination:
