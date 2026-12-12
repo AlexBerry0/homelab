@@ -73,7 +73,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: jellyseerr.192.168.64.2.nip.io
+    - host: jellyseerr.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix

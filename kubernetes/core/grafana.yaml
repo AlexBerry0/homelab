@@ -31,7 +31,7 @@ spec:
           enabled: true
           ingressClassName: traefik
           hosts:
-            - grafana.192.168.64.2.nip.io
+            - grafana.10.0.0.10.nip.io
   destination:
     server: "https://kubernetes.default.svc"
     namespace: monitoring

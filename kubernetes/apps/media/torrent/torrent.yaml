@@ -71,10 +71,17 @@ spec:
                 secretKeyRef:
                   name: gluetun-vpn-secret
                   key: wireguard_public_key
+            - name: WIREGUARD_PRESHARED_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gluetun-vpn-secret
+                  key: wireguard_preshared_key
             - name: FIREWALL_INPUT_PORTS
               value: "8080"
             - name: WIREGUARD_ENDPOINT_PORT
-              value: "51820"
+              value: "1637"
+            - name: WIREGUARD_MTU
+              value: "1320"
         - name: qbittorrent
           image: lscr.io/linuxserver/qbittorrent:5.3.1
           resources:
@@ -128,7 +135,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: qbit.192.168.64.2.nip.io
+    - host: qbit.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix

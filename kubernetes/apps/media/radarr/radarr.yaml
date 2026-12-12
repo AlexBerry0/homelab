@@ -79,7 +79,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: radarr.192.168.64.2.nip.io
+    - host: radarr.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix

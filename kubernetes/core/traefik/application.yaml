@@ -23,7 +23,8 @@ spec:
             expose:
               default: true
         service:
-          type: LoadBalancer
+          spec:
+            externalTrafficPolicy: Local
   destination:
     server: "https://kubernetes.default.svc"
     namespace: traefik

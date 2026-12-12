@@ -43,7 +43,8 @@
     HandleLidSwitchExternalPower = "ignore";
     HandleLidSwitchDocked = "ignore";
   };
-  systemd.tmpfiles.rules = ["w /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode - - - - 1"];
-
+  services.udev.extraRules = ''
+    SUBSYSTEM=="power_supply", KERNEL=="BAT1", ACTION=="add|change", ATTR{charge_types}=="[[]Standard]*", ATTR{charge_types}="Long_Life"
+  '';
   system.stateVersion = "26.05";
 }
