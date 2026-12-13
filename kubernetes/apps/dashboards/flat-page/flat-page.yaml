@@ -47,7 +47,7 @@ spec:
             - name: REQUESTS_URL
               value: http://jellyseerr.10.0.0.10.nip.io
             - name: MEALIE_URL
-              value: http://mealie.10.0.0.10.nip.io
+              value: https://mealie.alex-berry.net
             # In-cluster URLs Glance calls itself (never via the gateway).
             - name: JELLYFIN_API
               value: http://jellyfin.media.svc.cluster.local:8096
@@ -65,6 +65,12 @@ spec:
                   key: jellyfin-user-id
             - name: JELLYFIN_TOKEN_FILE
               value: /run/secrets/flat-page/jellyfin-token
+            # For mealie-card.yml. Unused until it's included; the file
+            # appears once `mealie-token` is added to the secret.
+            - name: MEALIE_API
+              value: http://mealie.household.svc.cluster.local:9000
+            - name: MEALIE_TOKEN_FILE
+              value: /run/secrets/flat-page/mealie-token
           readinessProbe:
             httpGet:
               path: /api/healthz

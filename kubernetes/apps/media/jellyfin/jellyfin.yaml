@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: jellyfin
-          image: lscr.io/linuxserver/jellyfin:12.2ubu2604-ls54
+          image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls63
           resources:
             requests:
               memory: "512Mi"

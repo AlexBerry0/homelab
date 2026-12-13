@@ -5,6 +5,9 @@
         icon: jellyfin.svg
         href: "{{HOMEPAGE_VAR_JELLYFIN_URL}}"
         description: Streams and new additions
+        namespace: media
+        app: jellyfin
+        podSelector: app=jellyfin
         siteMonitor: "{{HOMEPAGE_VAR_JELLYFIN_API}}/health"
         widget:
           type: jellyfin
@@ -20,6 +23,9 @@
         icon: jellyseerr.svg
         href: "{{HOMEPAGE_VAR_SEERR_URL}}"
         description: Flatmate requests
+        namespace: media
+        app: jellyseerr
+        podSelector: app=jellyseerr
         siteMonitor: "{{HOMEPAGE_VAR_SEERR_API}}/api/v1/status"
         widget:
           type: seerr
@@ -32,6 +38,9 @@
         icon: sonarr.svg
         href: "{{HOMEPAGE_VAR_SONARR_URL}}"
         description: TV
+        namespace: media
+        app: sonarr
+        podSelector: app=sonarr
         siteMonitor: "{{HOMEPAGE_VAR_SONARR_API}}/ping"
         widget:
           type: sonarr
@@ -42,6 +51,9 @@
         icon: radarr.svg
         href: "{{HOMEPAGE_VAR_RADARR_URL}}"
         description: Films
+        namespace: media
+        app: radarr
+        podSelector: app=radarr
         siteMonitor: "{{HOMEPAGE_VAR_RADARR_API}}/ping"
         widget:
           type: radarr
@@ -52,6 +64,9 @@
         icon: prowlarr.svg
         href: "{{HOMEPAGE_VAR_PROWLARR_URL}}"
         description: Indexers
+        namespace: media
+        app: prowlarr
+        podSelector: app=prowlarr
         siteMonitor: "{{HOMEPAGE_VAR_PROWLARR_API}}/ping"
         widget:
           type: prowlarr
@@ -63,40 +78,63 @@
         icon: qbittorrent.svg
         href: "{{HOMEPAGE_VAR_QBIT_URL}}"
         description: Behind gluetun
+        namespace: media
+        app: torrent
+        podSelector: app=torrent
         widget:
           type: qbittorrent
           url: "{{HOMEPAGE_VAR_QBIT_API}}"
           username: "{{HOMEPAGE_VAR_QBIT_USER}}"
           password: "{{HOMEPAGE_FILE_QBIT_PASSWORD}}"
           enableLeechProgress: true
-    - VPN exit (gluetun):
-        icon: gluetun.svg
-        description: Should never be your Mercury IP
-        widget:
-          type: gluetun
-          url: "{{HOMEPAGE_VAR_GLUETUN_API}}"
-          key: "{{HOMEPAGE_FILE_GLUETUN_KEY}}"
-          version: 2
-    - Workloads:
-        icon: mdi-kubernetes
-        description: Running on the node (kubelet metrics)
+    # VPN exit (gluetun): off until the torrent pod's gluetun control server
+    # is reachable. Nothing serves gluetun-control.media.svc:8000 (no Service,
+    # and gluetun's control server needs an auth config with an API-key role).
+    # Both are torrent.yaml changes; then re-add, with
+    # HOMEPAGE_VAR_GLUETUN_API in admin-page.yaml:
+    # - VPN exit (gluetun):
+    #     icon: gluetun.svg
+    #     description: Should never be your Mercury IP
+    #     widget:
+    #       type: gluetun
+    #       url: "{{HOMEPAGE_VAR_GLUETUN_API}}"
+    #       key: "{{HOMEPAGE_FILE_GLUETUN_KEY}}"
+    #       version: 2
+    - Storage:
+        icon: mdi-harddisk
+        description: Free space (kubelet volume stats)
+        # Downloads fill the media HDD first, so it lives next to qBittorrent.
+        # yoga6's and desktop1's SSD numbers come from their local-path
+        # volumes, which report the whole filesystem they sit on.
         widget:
           type: prometheusmetric
           url: "{{HOMEPAGE_VAR_VM_API}}"
-          refreshInterval: 60000
+          refreshInterval: 300000
           metrics:
-            - label: "{{HOMEPAGE_VAR_METRIC1_LABEL}}"
-              query: "{{HOMEPAGE_VAR_METRIC1_QUERY}}"
-              format: { type: number }
-            - label: "{{HOMEPAGE_VAR_METRIC2_LABEL}}"
-              query: "{{HOMEPAGE_VAR_METRIC2_QUERY}}"
-              format: { type: number }
+            - label: "{{HOMEPAGE_VAR_METRIC7_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC7_QUERY}}"
+              format: { type: bytes, options: { maximumFractionDigits: 0 } }
+            - label: "{{HOMEPAGE_VAR_METRIC8_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC8_QUERY}}"
+              format: { type: percent, options: { maximumFractionDigits: 0 } }
+            - label: "{{HOMEPAGE_VAR_METRIC9_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC9_QUERY}}"
+              format: { type: bytes, options: { maximumFractionDigits: 0 } }
+            - label: "{{HOMEPAGE_VAR_METRIC10_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC10_QUERY}}"
+              format: { type: bytes, options: { maximumFractionDigits: 0 } }
 
 - Platform:
     - Argo CD:
         icon: argo-cd.svg
         href: "{{HOMEPAGE_VAR_ARGO_URL}}"
         description: GitOps sync state
+        namespace: argocd
+        app: argocd-server
+        podSelector: app.kubernetes.io/name=argocd-server
+        # Errors until argocd-server serves plain HTTP inside the cluster
+        # (server.insecure: "true" in argocd-cmd-params-cm, an Argo change):
+        # today port 80 redirects to HTTPS, which Homepage won't follow.
         widget:
           type: argocd
           url: "{{HOMEPAGE_VAR_ARGO_API}}"
@@ -104,30 +142,53 @@
           fields: ["apps", "synced", "outOfSync", "healthy"]
     - Traefik:
         icon: traefik.svg
-        href: "{{HOMEPAGE_VAR_TRAEFIK_URL}}"
-        description: Ingress
+        description: Ingress, from its metrics
+        namespace: traefik
+        app: traefik
+        podSelector: app.kubernetes.io/name=traefik
+        # Traefik's own API isn't served (api.dashboard is on but nothing
+        # routes to api@internal), so these come from the Prometheus metrics
+        # VictoriaMetrics already scrapes from it.
         widget:
-          type: traefik
-          url: "{{HOMEPAGE_VAR_TRAEFIK_API}}"
+          type: prometheusmetric
+          url: "{{HOMEPAGE_VAR_VM_API}}"
+          refreshInterval: 60000
+          metrics:
+            - label: "{{HOMEPAGE_VAR_METRIC5_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC5_QUERY}}"
+              format: { type: number, options: { maximumFractionDigits: 0 } }
+            - label: "{{HOMEPAGE_VAR_METRIC6_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC6_QUERY}}"
+              format: { type: number, options: { maximumFractionDigits: 0 } }
     - Grafana:
         icon: grafana.svg
         href: "{{HOMEPAGE_VAR_GRAFANA_URL}}"
         description: Dashboards
+        namespace: monitoring
+        app: grafana
+        podSelector: app.kubernetes.io/name=grafana
+        siteMonitor: "{{HOMEPAGE_VAR_GRAFANA_API}}/api/health"
         widget:
           type: grafana
           version: 2
           url: "{{HOMEPAGE_VAR_GRAFANA_API}}"
           username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
           password: "{{HOMEPAGE_FILE_GRAFANA_PASSWORD}}"
-    - Cluster usage:
-        icon: victoriametrics.svg
+    - Cluster:
+        icon: mdi-kubernetes
         href: "{{HOMEPAGE_VAR_GRAFANA_URL}}"
-        description: From VictoriaMetrics
+        description: Both nodes, from VictoriaMetrics
         widget:
           type: prometheusmetric
           url: "{{HOMEPAGE_VAR_VM_API}}"
           refreshInterval: 30000
           metrics:
+            - label: "{{HOMEPAGE_VAR_METRIC1_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC1_QUERY}}"
+              format: { type: number }
+            - label: "{{HOMEPAGE_VAR_METRIC2_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC2_QUERY}}"
+              format: { type: number }
             - label: "{{HOMEPAGE_VAR_METRIC3_LABEL}}"
               query: "{{HOMEPAGE_VAR_METRIC3_QUERY}}"
               format: { type: number, options: { maximumFractionDigits: 2 } }
@@ -139,25 +200,68 @@
     - Home Assistant:
         icon: home-assistant.svg
         href: "{{HOMEPAGE_VAR_HA_URL}}"
-        description: Appliances and camera
+        description: Washer, dryer, who's home
+        namespace: household
+        app: homeassistant
+        podSelector: app=homeassistant
+        siteMonitor: "{{HOMEPAGE_VAR_HA_API}}/manifest.json"
         widget:
           type: homeassistant
           url: "{{HOMEPAGE_VAR_HA_API}}"
           key: "{{HOMEPAGE_FILE_HA_TOKEN}}"
+          # Washer and dryer: the Samsung 9 kg front loader and 9 kg heat pump
+          # dryer, through HA's SmartThings integration. Entity IDs assume the
+          # devices are named "Washer" and "Dryer" in the SmartThings app
+          # (HA builds them from device name + "Machine state" etc.). The
+          # SmartThings integration needs a paid SmartThings API plan since
+          # Dec 2026. Until it exists these show "unknown"; the tile still works.
           custom:
-            - state: sensor.washer_state
-            - state: sensor.dryer_state
+            - template: >-
+                {% set s = states('sensor.washer_machine_state') %}{% set t = as_timestamp(states('sensor.washer_completion_time'), none) %}{% if s == 'run' %}{{ state_translated('sensor.washer_job_state') }}{% if t %}, done {{ t | timestamp_custom('%H:%M') }}{% endif %}{% else %}{{ state_translated('sensor.washer_machine_state') }}{% endif %}
+              label: washer
+            - template: >-
+                {% set s = states('sensor.dryer_machine_state') %}{% set t = as_timestamp(states('sensor.dryer_completion_time'), none) %}{% if s == 'run' %}{{ state_translated('sensor.dryer_job_state') }}{% if t %}, done {{ t | timestamp_custom('%H:%M') }}{% endif %}{% else %}{{ state_translated('sensor.dryer_machine_state') }}{% endif %}
+              label: dryer
             - template: "{{ states.person|selectattr('state','equalto','home')|list|length }} / {{ states.person|list|length }}"
               label: people home
     - Mealie:
         icon: mealie.svg
         href: "{{HOMEPAGE_VAR_MEALIE_URL}}"
         description: Recipes
+        namespace: household
+        app: mealie
+        podSelector: app=mealie
+        siteMonitor: "{{HOMEPAGE_VAR_MEALIE_API}}/api/app/about"
         widget:
           type: mealie
           url: "{{HOMEPAGE_VAR_MEALIE_API}}"
           key: "{{HOMEPAGE_FILE_MEALIE_KEY}}"
           version: 2
+
+    - Cloudflare tunnel:
+        icon: cloudflare.svg
+        href: https://dash.cloudflare.com/
+        description: Publishes Mealie
+        namespace: edge
+        app: cloudflared
+        podSelector: app=cloudflared
+        # From cloudflared's own metrics. Empty until its pods carry the
+        # prometheus.io/scrape annotations (port 2000), like Traefik's.
+        # Healthy: 8 edge connections (2 replicas x 4).
+        widget:
+          type: prometheusmetric
+          url: "{{HOMEPAGE_VAR_VM_API}}"
+          refreshInterval: 60000
+          metrics:
+            - label: "{{HOMEPAGE_VAR_METRIC11_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC11_QUERY}}"
+              format: { type: number }
+            - label: "{{HOMEPAGE_VAR_METRIC12_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC12_QUERY}}"
+              format: { type: number, options: { maximumFractionDigits: 0 } }
+            - label: "{{HOMEPAGE_VAR_METRIC13_LABEL}}"
+              query: "{{HOMEPAGE_VAR_METRIC13_QUERY}}"
+              format: { type: number, options: { maximumFractionDigits: 0 } }
 
 - Upcoming:
     - Releases:

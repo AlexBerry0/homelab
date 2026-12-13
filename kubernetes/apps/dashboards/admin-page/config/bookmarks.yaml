@@ -20,6 +20,10 @@
     - AirVPN:
         - icon: mdi-vpn
           href: https://airvpn.org/client/
+    - Cloudflare:
+        - icon: si-cloudflare
+          href: https://dash.cloudflare.com/
+          description: Tunnel, DNS, WAF
 - Docs:
     - Argo CD:
         - icon: argo-cd.svg

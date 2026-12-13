@@ -1,0 +1,56 @@
+# "Tonight": tonight's dinner and the shopping-list count, from Mealie.
+#
+# Not loaded yet. Glance reads this file only through the `$include` line in
+# glance.yml, which stays commented out until the token exists: a missing
+# token file stops Glance from starting at all, not just this card.
+#
+# To turn it on:
+#   1. In Mealie, create a non-admin user "flat-page" in the same household,
+#      sign in as it and create an API token (User -> API Tokens).
+#   2. `sops flat-page/secret.enc.yaml` and add `mealie-token: <token>`.
+#   3. Give Mealie `TZ: Pacific/Auckland`. Its "today" uses the container's
+#      timezone, UTC by default, so before 1 pm it would show yesterday's meal.
+#   4. In glance.yml, uncomment `# - $include: mealie-card.yml`.
+#
+# Glance fetches both requests server-side; the token never reaches a browser.
+- type: custom-api
+  title: Tonight
+  frameless: true
+  cache: 10m
+  url: ${MEALIE_API}/api/households/mealplans/today
+  headers:
+    Authorization: Bearer ${readFileFromEnv:MEALIE_TOKEN_FILE}
+    Accept: application/json
+  subrequests:
+    shopping:
+      url: ${MEALIE_API}/api/households/shopping/items
+      headers:
+        Authorization: Bearer ${readFileFromEnv:MEALIE_TOKEN_FILE}
+        Accept: application/json
+      parameters:
+        queryFilter: checked = false
+        perPage: "1"
+  template: |
+    {{ $dinner := "" }}
+    {{ range .JSON.Array "" }}
+      {{ if and (eq $dinner "") (eq (.String "entryType") "dinner") }}
+        {{ if .Exists "recipe.name" }}{{ $dinner = .String "recipe.name" }}{{ else }}{{ $dinner = .String "title" }}{{ end }}
+      {{ end }}
+    {{ end }}
+    {{ $items := (.Subrequest "shopping").JSON.Int "total" }}
+    <div class="flat-tiles flat-tiles-2">
+      <a class="flat-tile" href="${MEALIE_URL}/household/mealplan/planner/view" target="_blank">
+        <span class="flat-tile-emoji" aria-hidden="true">🍽️</span>
+        <div>
+          <div class="flat-tile-title">{{ if eq $dinner "" }}Nothing planned{{ else }}{{ $dinner }}{{ end }}</div>
+          <div class="flat-tile-sub">Tonight's dinner</div>
+        </div>
+      </a>
+      <a class="flat-tile" href="${MEALIE_URL}/shopping-lists" target="_blank">
+        <span class="flat-tile-emoji" aria-hidden="true">🛒</span>
+        <div>
+          <div class="flat-tile-title">{{ if eq $items 0 }}All done{{ else if eq $items 1 }}1 item{{ else }}{{ $items }} items{{ end }}</div>
+          <div class="flat-tile-sub">On the shopping list</div>
+        </div>
+      </a>
+    </div>

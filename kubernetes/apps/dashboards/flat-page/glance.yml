@@ -104,6 +104,10 @@ pages:
                 </a>
               </div>
 
+          # 3b. Tonight's dinner + shopping list (Mealie). Off until the token
+          # exists; the steps are at the top of mealie-card.yml.
+          # - $include: mealie-card.yml
+
           # 4. Status: invisible when everything works, a plain warning when it doesn't
           - type: monitor
             hide-header: true

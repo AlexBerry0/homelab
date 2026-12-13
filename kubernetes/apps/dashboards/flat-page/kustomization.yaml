@@ -13,6 +13,7 @@ configMapGenerator:
   - name: flat-page-config
     files:
       - glance.yml
+      - mealie-card.yml # only loaded once glance.yml's $include line is on
   - name: flat-page-assets
     files:
       - flat.css

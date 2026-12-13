@@ -31,7 +31,7 @@ layout:
   Downloads:
     icon: mdi-download-network
     style: row
-    columns: 3
+    columns: 2
   Platform:
     icon: mdi-server
     style: row
@@ -39,7 +39,7 @@ layout:
   Household:
     icon: mdi-home
     style: row
-    columns: 2
+    columns: 3
   Upcoming:
     icon: mdi-calendar
     style: row

@@ -11,6 +11,8 @@
   transition:transform .12s ease, border-color .12s ease; }
 .flat-tile:hover { transform:translateY(-2px); border-color:var(--color-primary); }
 .flat-tile img { width:46px; height:46px; flex-shrink:0; }
+.flat-tile-emoji { font-size:2.3rem; line-height:46px; width:46px; text-align:center; flex-shrink:0; }
+@media (min-width: 700px) { .flat-tiles.flat-tiles-2 { grid-template-columns:repeat(2, 1fr); } }
 .flat-tile-title { font-size:1.35rem; font-weight:700; color:var(--color-text-highlight); }
 .flat-tile-sub { font-size:.9rem; color:var(--color-text-subdue); margin-top:.15rem; }
 @media (min-width: 700px) { .flat-tile { flex-direction:column; align-items:flex-start; text-align:left; } }

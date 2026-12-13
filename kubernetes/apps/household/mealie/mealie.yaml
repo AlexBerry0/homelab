@@ -19,6 +19,8 @@ metadata:
   namespace: household
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mealie
@@ -29,7 +31,7 @@ spec:
     spec:
       containers:
         - name: mealie
-          image: ghcr.io/mealie-recipes/mealie:v3.29.0
+          image: ghcr.io/mealie-recipes/mealie:v3.33.0
           ports:
             - containerPort: 9000
           env:

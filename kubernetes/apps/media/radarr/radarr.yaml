@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:6.4.4
+          image: ghcr.io/linuxserver/radarr:7.0.3.10918-ls330
           resources:
             requests:
               memory: "256Mi"
