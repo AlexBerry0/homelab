@@ -39,8 +39,8 @@
         href: "{{HOMEPAGE_VAR_SONARR_URL}}"
         description: TV
         namespace: media
-        app: sonarr
-        podSelector: app=sonarr
+        app: torrent
+        podSelector: app=torrent
         siteMonitor: "{{HOMEPAGE_VAR_SONARR_API}}/ping"
         widget:
           type: sonarr
@@ -52,8 +52,8 @@
         href: "{{HOMEPAGE_VAR_RADARR_URL}}"
         description: Films
         namespace: media
-        app: radarr
-        podSelector: app=radarr
+        app: torrent
+        podSelector: app=torrent
         siteMonitor: "{{HOMEPAGE_VAR_RADARR_API}}/ping"
         widget:
           type: radarr
@@ -65,8 +65,8 @@
         href: "{{HOMEPAGE_VAR_PROWLARR_URL}}"
         description: Indexers
         namespace: media
-        app: prowlarr
-        podSelector: app=prowlarr
+        app: torrent
+        podSelector: app=torrent
         siteMonitor: "{{HOMEPAGE_VAR_PROWLARR_API}}/ping"
         widget:
           type: prowlarr
