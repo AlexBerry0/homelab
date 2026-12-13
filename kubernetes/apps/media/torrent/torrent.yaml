@@ -77,9 +77,14 @@ spec:
       labels:
         app: torrent
     spec:
-      containers:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
         - name: gluetun
           image: qmcgaw/gluetun:v3.41.3
+          restartPolicy: Always
           resources:
             requests:
               memory: "64Mi"
@@ -91,6 +96,15 @@ spec:
             capabilities:
               add:
                 - NET_ADMIN
+          startupProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            initialDelaySeconds: 5
+            periodSeconds: 3
+            timeoutSeconds: 5
+            failureThreshold: 20
           env:
             - name: VPN_SERVICE_PROVIDER
               valueFrom:
@@ -133,6 +147,7 @@ spec:
               value: "1637"
             - name: WIREGUARD_MTU
               value: "1320"
+      containers:
         - name: qbittorrent
           image: lscr.io/linuxserver/qbittorrent:5.3.1
           resources:
