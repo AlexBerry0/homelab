@@ -22,7 +22,6 @@ spec:
             - args:
                 - recyclarr
                 - sync
-                - --preview
               image: ghcr.io/recyclarr/recyclarr:9.1.0
               name: recyclarr
               resources:
