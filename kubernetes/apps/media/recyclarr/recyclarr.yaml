@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: recyclarr
+  namespace: media
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Pacific/Auckland
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          restartPolicy: Never
+          containers:
+            - args:
+                - recyclarr
+                - sync
+                - --preview
+              image: ghcr.io/recyclarr/recyclarr:9.1.0
+              name: recyclarr
+              resources:
+                limits:
+                  memory: 512Mi
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+              env:
+                - name: RADARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: recyclarr-secrets
+                      key: radarr-api-key
+                - name: SONARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: recyclarr-secrets
+                      key: sonarr-api-key
+                - name: TZ
+                  value: Pacific/Auckland
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: configs
+                  mountPath: /config/configs
+          volumes:
+            - name: config
+              emptyDir: {}
+            - name: configs
+              configMap:
+                name: recyclarr-configs
