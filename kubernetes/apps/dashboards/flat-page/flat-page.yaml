@@ -65,8 +65,8 @@ spec:
                   key: jellyfin-user-id
             - name: JELLYFIN_TOKEN_FILE
               value: /run/secrets/flat-page/jellyfin-token
-            # For mealie-card.yml. Unused until it's included; the file
-            # appears once `mealie-token` is added to the secret.
+            # For mealie-card.yml. The file comes from the `mealie-token`
+            # item in the secrets volume below.
             - name: MEALIE_API
               value: http://mealie.household.svc.cluster.local:9000
             - name: MEALIE_TOKEN_FILE
@@ -112,6 +112,8 @@ spec:
             items:
               - key: jellyfin-token
                 path: jellyfin-token
+              - key: mealie-token
+                path: mealie-token
 ---
 apiVersion: v1
 kind: Service

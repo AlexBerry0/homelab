@@ -205,11 +205,13 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 30
+            timeoutSeconds: 5   # default 1 s; a slow healthcheck under load restarted the pod (16 Dec)
           readinessProbe:
             httpGet:
               path: /api/healthcheck
               port: http
             periodSeconds: 15
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 20m
@@ -236,8 +238,11 @@ spec:
             - name: config
               mountPath: /app/config/docker.yaml
               subPath: docker.yaml
+            # Writable /app/config: Homepage copies missing skeleton files
+            # (custom.css, proxmox.yaml, ...) here at start and exits if it
+            # can't. The ConfigMap files above are mounted on top of it.
             - name: logs
-              mountPath: /app/config/logs
+              mountPath: /app/config
             - name: secrets
               mountPath: /run/secrets/admin-page
               readOnly: true
