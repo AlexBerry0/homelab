@@ -1,0 +1,62 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
+  sops.secrets.restic_password = {
+    sopsFile = ../secrets/restic.yaml;
+  };
+  sops.secrets.restic_env = {
+    sopsFile = ../secrets/restic.yaml;
+  };
+  services.restic.backups.r2 = {
+    repository = "s3:https://15c692d706df5bc4652452d26fd78d47.r2.cloudflarestorage.com/homelab-backups/${config.networking.hostName}";
+    passwordFile = config.sops.secrets.restic_password.path;
+    environmentFile = config.sops.secrets.restic_env.path;
+    initialize = true;
+    paths =
+      [
+        "/var/lib/rancher/k3s/storage"
+        "/var/lib/restic-staging"
+      ]
+      ++ lib.optionals (config.services.k3s.role == "server") [
+        "/var/lib/rancher/k3s/server/db/snapshots"
+        "/var/lib/rancher/k3s/server/token"
+      ];
+    exclude = [
+      "/var/lib/rancher/k3s/storage/**/*.db"
+      "/var/lib/rancher/k3s/storage/**/*.sqlite"
+      "/var/lib/rancher/k3s/storage/**/*.sqlite3"
+      "/var/lib/rancher/k3s/storage/**/*-wal"
+      "/var/lib/rancher/k3s/storage/**/*-shm"
+      "/var/lib/rancher/k3s/storage/**/*-journal"
+      "/var/lib/rancher/k3s/storage/*_monitoring_server-volume-victoriametrics-*"
+      "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/cache"
+      "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/data/metadata"
+    ];
+    backupPrepareCommand = ''
+      set -euo pipefail
+      src=/var/lib/rancher/k3s/storage
+      dst=/var/lib/restic-staging
+      rm -rf "''${dst:?}"
+      mkdir -p "$dst"
+      find "$src" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
+        while IFS= read -r -d "" db; do
+          rel="''${db#"$src"/}"
+          mkdir -p "$dst/$(dirname "$rel")"
+          ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$db" ".backup '$dst/$rel'"
+        done
+    '';
+    backupCleanupCommand = "rm -rf /var/lib/restic-staging/*";
+    timerConfig = {
+      OnCalendar = "03:30";
+      RandomizedDelaySec = "30m";
+      Persistent = true;
+    };
+    pruneOpts = ["--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6"];
+    runCheck = true;
+    checkOpts = ["--read-data-subset=5%"];
+    inhibitsSleep = true;
+  };
+}

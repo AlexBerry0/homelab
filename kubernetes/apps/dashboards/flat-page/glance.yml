@@ -8,10 +8,10 @@
 #     ("flat-page") used only for "New on the server". The token is read from a
 #     file (SOPS secret) and never reaches the browser; Glance fetches server-side.
 server:
-  host: ${GLANCE_HOST}              # 0.0.0.0 in the pod; 127.0.0.1 for the local preview
+  host: ${GLANCE_HOST} # 0.0.0.0 in the pod; 127.0.0.1 for the local preview
   port: ${GLANCE_PORT}
   proxied: true
-  assets-path: ${GLANCE_ASSETS}     # holds flat.css (a ConfigMap in the cluster)
+  assets-path: ${GLANCE_ASSETS} # holds flat.css (a ConfigMap in the cluster)
 
 document:
   head: |
@@ -106,7 +106,7 @@ pages:
 
           # 3b. Tonight's dinner + shopping list (Mealie). Off until the token
           # exists; the steps are at the top of mealie-card.yml.
-          # - $include: mealie-card.yml
+          - $include: mealie-card.yml
 
           # 4. Status: invisible when everything works, a plain warning when it doesn't
           - type: monitor

@@ -5,6 +5,7 @@
     ../../modules/base.nix
     ../../modules/k3s-agent.nix
     ../../modules/break-glass.nix
+    ../../modules/backups.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
