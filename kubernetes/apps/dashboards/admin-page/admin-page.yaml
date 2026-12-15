@@ -119,7 +119,7 @@ spec:
             - name: HOMEPAGE_VAR_VM_API
               value: "http://victoriametrics-victoria-metrics-single-server.monitoring.svc.cluster.local:8428"
             - name: HOMEPAGE_VAR_QBIT_USER
-              value: "admin"
+              value: "AlexBerry"   # qBittorrent's WebUI\Username (checked 16 Dec), not the default "admin"
             - name: HOMEPAGE_VAR_GRAFANA_USER
               value: "homepage"
             - name: HOMEPAGE_VAR_METRIC1_LABEL
