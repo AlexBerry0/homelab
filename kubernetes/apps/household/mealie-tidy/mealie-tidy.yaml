@@ -57,6 +57,8 @@ spec:
                 secretKeyRef:
                   name: mealie-tidy-secrets
                   key: gemini-api-key
+            - name: DRY_RUN
+              value: "false"
           livenessProbe:
             httpGet:
               path: /healthz
