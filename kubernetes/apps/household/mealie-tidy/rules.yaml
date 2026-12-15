@@ -1,0 +1,78 @@
+# mealie-tidy rules: Copied from the Mealie repo.
+
+label_order:
+  - Produce
+  - Baked Goods
+  - Meat
+  - Seafood
+  - Dairy Products
+  - Canned Goods
+  - Grains
+  - Baking
+  - Oils
+  - Condiments
+  - Spices
+  - Health Foods
+  - Snacks
+  - Sweets
+  - Beverages
+  - Alcohol
+  - Frozen Foods
+  - Household
+  - Other
+
+labels:
+  Produce:
+    - '\b(apples?|bananas?|pears?|oranges?|mandarins?|lemons?|limes?|kiwifruit|feijoas?|grapes?|berr(y|ies)|strawberr(y|ies)|blueberr(y|ies)|raspberr(y|ies)|avocados?|mangoe?s?|pineapples?|melons?|peach(es)?|plums?|nectarines?|apricots?|cherr(y|ies))\b'
+    - '\b(potato(es)?|kumara|onions?|shallots?|garlic|ginger|carrots?|parsnips?|pumpkin|squash|courgettes?|zucchini|capsicums?|chill(i|ies)(?! (flakes|powder|sauce|paste|oil))|(?<!chopped )tomato(es)?(?! (paste|sauce|puree|passata|soup|ketchup))|cucumbers?|lettuce|cabbage|cauliflower|broccoli|broccolini|celery|leeks?|spinach|silverbeet|kale|rocket|beetroot|mushrooms?|eggplants?|asparagus|corn|sweetcorn|spring onions?|radish(es)?|bok choy|pak choi|sprouts)\b'
+    - '\b(green|runner|broad) beans?\b'
+    - '\b(snow|sugar snap) peas\b'
+    - '(?<!ground )(?<!dried )\b(fresh )?(coriander|parsley|basil|mint|thyme|rosemary|dill|chives)\b(?! (dried|ground|seeds?))'
+  Baked Goods:
+    - '\b(bread|loaf|baguettes?|ciabatta|sourdough|rolls?|buns?|bagels?|croissants?|wraps?|tortillas?|pita|naan|crumpets?|muffins?|focaccia)\b'
+  Meat:
+    # fresh meat and processed meat (Mealie's "Meat Products" label was merged into Meat)
+    - '^(?!.*\b(stock|broth|bouillon|seasoning|noodles?)\b).*\b(beef|steak|mince|lamb|pork|chicken|turkey|venison|chops?|brisket|ribs?)\b'
+    - '\b(ham|salami|prosciutto|chorizo|pastrami|bacon|pancetta|pepperoni|kielbasa|sausages?|hot dogs?|corned beef|meatballs?)\b'
+  Seafood:
+    - '\b(fish|salmon|tarakihi|snapper|hoki|prawns?|shrimp|mussels?|scallops?|squid|calamari|oysters?|tuna)\b(?! (sauce|stock))'
+  Dairy Products:
+    - '(?<!coconut )\b(milk|cream)\b'
+    - '\b(cheese|cheddar|parmesan|mozzarella|feta|halloumi|(?<!peanut )butter(?! beans?)|yogh?urt|sour cream|eggs?|custard|ricotta|mascarpone)\b'
+  Canned Goods:
+    # beans and pulses go here, never Grains — even "rice beans" (fresh green/runner/broad beans are Produce)
+    - '(?<!green )(?<!runner )(?<!broad )\bbeans?\b'
+    - '\b(white|black|kidney|pinto|navy|haricot|butter|cannellini|borlotti|lima|mung|adzuki|black-eyed|baked) beans?\b'
+    - '\b(chickpeas?|garbanzos?|lentils?|split peas|dhal|dal|cannellini|borlotti|edamame)\b'
+    - '\b(canned|tinned|chopped tomatoes|coconut (milk|cream))\b'
+  Grains:
+    - '^(?!.*\b(beans?|peas|lentils?|chickpeas?|crackers?|flour|vinegar|paper|wine|bran)\b).*\b(rice|quinoa|couscous|bulgur|barley|farro|polenta|oats|porridge|cereal|pasta|spaghetti|penne|fusilli|macaroni|lasagne|noodles?)\b'
+  Baking:
+    - '\b(flour|sugar|baking (powder|soda)|yeast|cocoa|vanilla|icing|cornflour|cornstarch)\b'
+  Oils:
+    - '\b(oil|ghee)\b'
+  Condiments:
+    - '\b(vinegar|soy sauce|fish sauce|sauce|ketchup|mayonnaise|mayo|mustard|stock|broth|gravy|paste|passata|salsa|relish|chutney|honey|jam|peanut butter)\b'
+  Spices:
+    - '\b(salt|pepper|spices?|cumin|paprika|turmeric|cinnamon|nutmeg|oregano|curry powder|chilli (flakes|powder)|garam masala|dried \w+|ground \w+)\b'
+  Snacks:
+    - '\b(chips|crisps|crackers|popcorn|pretzels|nuts?|almonds?|cashews?)\b'
+  Sweets:
+    - '\b(chocolate|lollies|biscuits?|cookies?|ice cream)\b'
+  Beverages:
+    - '\b(juice|soft drink|soda water|lemonade|cola|coffee|tea|sparkling water|cordial)\b'
+  Alcohol:
+    - '\b(beer|wine|cider|vodka|gin|rum|whisk(e)?y)\b'
+  Frozen Foods:
+    - '\b(frozen|ice blocks?|hash browns|fish fingers)\b'
+  Household:
+    - '\b(toilet paper|paper towels?|tissues|dishwash(ing)?|laundry|detergent|bleach|cling ?film|tin ?foil|baking paper|rubbish bags|sponges?|batteries|shampoo|soap|toothpaste)\b'
+
+units:
+  mass: [g, gram, grams, gm, gms, gramme, grammes]
+  volume: [ml, mL, millilitre, millilitres, milliliter, milliliters]
+
+rounding:
+  - { lt: 250, step: 5 }
+  - { lte: 1000, step: 10 }
+  - { step: 50 }
