@@ -33,6 +33,14 @@
           ./nix/hosts/desktop1
         ];
       };
+      desktop2 = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          sops-nix.nixosModules.sops
+          disko.nixosModules.disko
+          ./nix/hosts/desktop2
+        ];
+      };
     };
     devShells = nixpkgs.lib.genAttrs ["aarch64-darwin" "x86_64-linux"] (system: let
       pkgs = nixpkgs.legacyPackages.${system};
