@@ -15,6 +15,12 @@ spec:
       valuesObject:
         ports:
           web:
+            http:
+              redirections:
+                entryPoint:
+                  to: websecure
+                  scheme: https
+                  permanent: true
             port: 80
             expose:
               default: true

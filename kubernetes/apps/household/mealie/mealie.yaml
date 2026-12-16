@@ -89,13 +89,3 @@ spec:
                 name: mealie
                 port:
                   number: 9000
-    - host: mealie.10.0.0.10.nip.io
-      http:
-        paths:
-          - pathType: Prefix
-            path: "/"
-            backend:
-              service:
-                name: mealie
-                port:
-                  number: 9000

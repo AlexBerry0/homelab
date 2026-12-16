@@ -355,16 +355,6 @@ spec:
                 name: qbittorrent
                 port:
                   number: 8080
-    - host: qbit.10.0.0.10.nip.io
-      http:
-        paths:
-          - pathType: Prefix
-            path: "/"
-            backend:
-              service:
-                name: qbittorrent
-                port:
-                  number: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -378,16 +368,6 @@ spec:
         - prowlarr.home.alex-berry.net
   rules:
     - host: prowlarr.home.alex-berry.net
-      http:
-        paths:
-          - pathType: Prefix
-            path: "/"
-            backend:
-              service:
-                name: prowlarr
-                port:
-                  number: 9696
-    - host: prowlarr.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix
@@ -419,16 +399,6 @@ spec:
                 name: radarr
                 port:
                   number: 7878
-    - host: radarr.10.0.0.10.nip.io
-      http:
-        paths:
-          - pathType: Prefix
-            path: "/"
-            backend:
-              service:
-                name: radarr
-                port:
-                  number: 7878
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -442,16 +412,6 @@ spec:
         - sonarr.home.alex-berry.net
   rules:
     - host: sonarr.home.alex-berry.net
-      http:
-        paths:
-          - pathType: Prefix
-            path: "/"
-            backend:
-              service:
-                name: sonarr
-                port:
-                  number: 8989
-    - host: sonarr.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix

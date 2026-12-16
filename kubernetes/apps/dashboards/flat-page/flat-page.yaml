@@ -133,22 +133,12 @@ metadata:
   name: flat-page
 spec:
   ingressClassName: traefik
-  # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager). nip.io kept until the migration is done.
+  # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager).
   tls:
     - hosts:
         - flat.home.alex-berry.net
   rules:
     - host: flat.home.alex-berry.net
-      http:
-        paths:
-          - pathType: Prefix
-            path: /
-            backend:
-              service:
-                name: flat-page
-                port:
-                  name: http
-    - host: flat.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix

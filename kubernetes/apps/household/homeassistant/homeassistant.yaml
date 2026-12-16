@@ -86,13 +86,3 @@ spec:
                 name: homeassistant
                 port:
                   number: 8123
-    - host: homeassistant.10.0.0.10.nip.io
-      http:
-        paths:
-          - pathType: Prefix
-            path: "/"
-            backend:
-              service:
-                name: homeassistant
-                port:
-                  number: 8123

@@ -75,7 +75,7 @@ spec:
                   fieldPath: status.podIP
             # The pod IP is needed for the kubelet's probes (Homepage docs).
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "$(MY_POD_IP):3000,admin.home.alex-berry.net,admin.10.0.0.10.nip.io"
+              value: "$(MY_POD_IP):3000,admin.home.alex-berry.net"
             - name: HOMEPAGE_VAR_JELLYFIN_URL
               value: "https://jellyfin.home.alex-berry.net"
             - name: HOMEPAGE_VAR_JELLYFIN_API
@@ -289,22 +289,12 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: dashboards-lab-only@kubernetescrd
 spec:
   ingressClassName: traefik
-  # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager). nip.io kept until the migration is done.
+  # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager).
   tls:
     - hosts:
         - admin.home.alex-berry.net
   rules:
     - host: admin.home.alex-berry.net
-      http:
-        paths:
-          - pathType: Prefix
-            path: /
-            backend:
-              service:
-                name: admin-page
-                port:
-                  name: http
-    - host: admin.10.0.0.10.nip.io
       http:
         paths:
           - pathType: Prefix
