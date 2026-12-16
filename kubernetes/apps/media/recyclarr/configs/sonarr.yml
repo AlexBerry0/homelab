@@ -24,8 +24,9 @@ sonarr:
       - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
         reset_unmatched_scores:
           enabled: true
-        # Fallbacks: accept Bluray/HDTV/lower if no WEB 1080p exists, then
-        # keep upgrading to the cutoff (WEB 1080p). Best first; unlisted = disabled.
+        # Fallbacks, best first (unlisted = disabled). The target is 1080p/720p;
+        # everything after "Last resorts" is grabbed only when nothing above it
+        # exists, then upgraded to the cutoff (WEB 1080p) when it appears.
         qualities:
           - name: WEB 1080p
             qualities: [WEBRip-1080p, WEBDL-1080p]
@@ -35,10 +36,30 @@ sonarr:
             qualities: [WEBRip-720p, WEBDL-720p]
           - name: Bluray-720p
           - name: HDTV-720p
+          # Last resorts: larger than wanted
+          - name: Bluray-1080p Remux
+          - name: WEB 2160p
+            qualities: [WEBRip-2160p, WEBDL-2160p]
+          - name: Bluray-2160p
+          - name: HDTV-2160p
+          # Last resorts: lower than wanted
           - name: WEB 480p
             qualities: [WEBRip-480p, WEBDL-480p]
+          - name: Bluray-576p
           - name: Bluray-480p
           - name: DVD
+          - name: SDTV
+        # Lets the x265 (HD) override below through (-100 is not below -100);
+        # LQ and other unwanted formats stay at -10000 and remain blocked.
+        min_format_score: -100
+
+    # x265 at 1080p and below is a last resort, not a hard block (guide: -10000).
+    custom_formats:
+      - trash_ids:
+          - 47435ece6b99a0b477caf360e79ba0bb # x265 (HD)
+        assign_scores_to:
+          - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
+            score: -100
 
     custom_format_groups:
       ################################################################################
