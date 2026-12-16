@@ -64,6 +64,19 @@ spec:
                         severity: none
                       annotations:
                         summary: "Alerting pipeline heartbeat (expected to always fire)"
+                    - alert: BackupStale
+                      expr: time() - restic_last_success_timestamp_seconds > 36*3600
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "No successful backup from {{ $labels.node }} in over 36 h"
+                    - alert: DiskAlmostFull
+                      expr: node_filesystem_avail_bytes{fstype=~"ext4|vfat", mountpoint!="/nix/store"} / node_filesystem_size_bytes{fstype=~"ext4|vfat", mountpoint!="/nix/store"} < 0.10
+                      for: 15m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "{{ $labels.node }}:{{ $labels.mountpoint }} has under 10% free"
         alertmanager:
           enabled: true
           nodeSelector:
