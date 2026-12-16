@@ -22,6 +22,8 @@ spec:
             port: 443
             expose:
               default: true
+        nodeSelector:
+          svccontroller.k3s.cattle.io/enablelb: "true"
         service:
           spec:
             externalTrafficPolicy: Local
