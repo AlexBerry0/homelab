@@ -59,4 +59,13 @@
     checkOpts = ["--read-data-subset=5%"];
     inhibitsSleep = true;
   };
+  systemd.tmpfiles.rules = ["d /var/lib/node-exporter/textfile 0755 root root -"];
+  systemd.services.restic-backups-r2.serviceConfig.ExecStartPost = [
+    (pkgs.writeShellScript "restic-prom" ''
+      set -eu
+      d=/var/lib/node-exporter/textfile
+      printf 'restic_last_success_timestamp_seconds{repo="r2"} %s\n' "$(date +%s)" > "$d/restic.prom.tmp"
+      mv "$d/restic.prom.tmp" "$d/restic.prom"
+    '')
+  ];
 }

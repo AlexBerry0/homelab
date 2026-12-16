@@ -1,0 +1,107 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: victoria-metrics-alert
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "https://victoriametrics.github.io/helm-charts"
+    chart: victoria-metrics-alert
+    targetRevision: 0.55.0
+    helm:
+      valuesObject:
+        server:
+          datasource:
+            url: http://victoriametrics-victoria-metrics-single-server.monitoring.svc:8428
+          nodeSelector:
+            kubernetes.io/hostname: yoga6
+          config:
+            alerts:
+              groups:
+                - name: homelab
+                  rules:
+                    - alert: NodeDown
+                      expr: up{job="kubernetes-nodes"} == 0
+                      for: 5m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Node {{ $labels.instance }} is down"
+                    - alert: PodCrashLooping
+                      expr: increase(kube_pod_container_status_restarts_total[30m]) > 3
+                      for: 0m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "{{ $labels.exported_namespace }}/{{ $labels.pod }} ({{ $labels.container }}) restarted {{ $value }} times in 30m"
+                    - alert: DeploymentUnavailable
+                      expr: kube_deployment_status_replicas_available < kube_deployment_spec_replicas
+                      for: 10m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "{{ $labels.exported_namespace }}/{{ $labels.deployment }} has fewer ready replicas than wanted"
+                    - alert: PVCAlmostFull
+                      expr: kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.1
+                      for: 15m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is over 90% full"
+                    - alert: TunnelDown
+                      expr: sum(cloudflared_tunnel_ha_connections) < 1
+                      for: 5m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Cloudflare tunnel has no connections: Mealie is unreachable from outside"
+                    - alert: Watchdog
+                      expr: vector(1)
+                      labels:
+                        severity: none
+                      annotations:
+                        summary: "Alerting pipeline heartbeat (expected to always fire)"
+        alertmanager:
+          enabled: true
+          nodeSelector:
+            kubernetes.io/hostname: yoga6
+          extraVolumes:
+            - name: ntfy
+              secret:
+                secretName: alertmanager-ntfy
+          extraVolumeMounts:
+            - name: ntfy
+              mountPath: /etc/ntfy
+              readOnly: true
+          config:
+            route:
+              group_by: ["alertname"]
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 12h
+              receiver: alerts
+              routes:
+                - matchers: ['alertname="Watchdog"']
+                  receiver: watchdog
+                  repeat_interval: 1h
+            receivers:
+              - name: alerts
+                webhook_configs:
+                  - url_file: /etc/ntfy/alerts-url
+                    send_resolved: true
+              - name: watchdog
+                webhook_configs:
+                  - url_file: /etc/ntfy/watchdog-url
+                    send_resolved: false
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

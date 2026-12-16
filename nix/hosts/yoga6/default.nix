@@ -29,6 +29,8 @@
     nameservers = ["10.0.0.1"];
     firewall.interfaces.lan0.allowedTCPPorts = [22 80 443 6443 10250];
     firewall.interfaces.lan0.allowedUDPPorts = [8472];
+    firewall.interfaces.cni0.allowedTCPPorts = [9100];
+    firewall.extraCommands = "iptables -I nixos-fw -i lan0 -s 10.0.0.12 -p tcp --dport 9100 -j nixos-fw-accept";
     wireless.enable = false;
   };
 
