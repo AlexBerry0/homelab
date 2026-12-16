@@ -74,7 +74,20 @@ metadata:
   namespace: media
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - jellyseerr.home.alex-berry.net
   rules:
+    - host: jellyseerr.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: jellyseerr
+                port:
+                  number: 5055
     - host: jellyseerr.10.0.0.10.nip.io
       http:
         paths:
