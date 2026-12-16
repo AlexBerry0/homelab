@@ -40,7 +40,7 @@
                 type = "filesystem";
                 format = "ext4";
                 mountpoint = "/srv/media";
-                mountOptions = ["noatime"];
+                mountOptions = ["noatime" "nofail" "x-systemd.device-timeout=30s"];
               };
             };
           };

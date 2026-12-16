@@ -34,6 +34,8 @@
   };
   security.sudo.wheelNeedsPassword = false;
 
+  services.k3s.package = pkgs.k3s_1_35;
+
   time.timeZone = "Pacific/Auckland";
 
   environment.systemPackages = with pkgs; [

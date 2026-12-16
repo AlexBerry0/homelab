@@ -27,10 +27,15 @@
       interface = "lan0"; # required with networkd
     };
     nameservers = ["10.0.0.1"];
-    firewall.interfaces.lan0.allowedTCPPorts = [22 80 443 6443 10250];
-    firewall.interfaces.lan0.allowedUDPPorts = [8472];
-    firewall.interfaces.cni0.allowedTCPPorts = [9100];
-    firewall.extraCommands = "iptables -I nixos-fw -i lan0 -s 10.0.0.12 -p tcp --dport 9100 -j nixos-fw-accept";
+    firewall.interfaces.lan0.allowedTCPPorts = [22 80 443 6443];
+    firewall.interfaces.cni0.allowedTCPPorts = [9100 10250];
+    firewall.extraCommands = ''
+      for ip in 10.0.0.12 10.0.0.13; do
+        iptables -I nixos-fw -i lan0 -s $ip -p tcp --dport 9100 -j nixos-fw-accept
+        iptables -I nixos-fw -i lan0 -s $ip -p tcp --dport 10250 -j nixos-fw-accept
+        iptables -I nixos-fw -i lan0 -s $ip -p udp --dport 8472 -j nixos-fw-accept
+      done
+    '';
     wireless.enable = false;
   };
 
