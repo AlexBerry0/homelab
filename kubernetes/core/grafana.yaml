@@ -31,7 +31,9 @@ spec:
         ingress:
           enabled: true
           ingressClassName: traefik
+          tls: [{ hosts: [grafana.home.alex-berry.net] }]
           hosts:
+            - grafana.home.alex-berry.net
             - grafana.10.0.0.10.nip.io
   destination:
     server: "https://kubernetes.default.svc"

@@ -75,7 +75,20 @@ metadata:
   namespace: household
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - mealie.home.alex-berry.net
   rules:
+    - host: mealie.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: mealie
+                port:
+                  number: 9000
     - host: mealie.10.0.0.10.nip.io
       http:
         paths:

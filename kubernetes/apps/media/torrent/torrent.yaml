@@ -341,7 +341,20 @@ metadata:
   namespace: media
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - qbit.home.alex-berry.net
   rules:
+    - host: qbit.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: qbittorrent
+                port:
+                  number: 8080
     - host: qbit.10.0.0.10.nip.io
       http:
         paths:
@@ -360,7 +373,20 @@ metadata:
   namespace: media
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - prowlarr.home.alex-berry.net
   rules:
+    - host: prowlarr.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: prowlarr
+                port:
+                  number: 9696
     - host: prowlarr.10.0.0.10.nip.io
       http:
         paths:
@@ -379,7 +405,20 @@ metadata:
   namespace: media
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - radarr.home.alex-berry.net
   rules:
+    - host: radarr.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: radarr
+                port:
+                  number: 7878
     - host: radarr.10.0.0.10.nip.io
       http:
         paths:
@@ -398,7 +437,20 @@ metadata:
   namespace: media
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - sonarr.home.alex-berry.net
   rules:
+    - host: sonarr.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: sonarr
+                port:
+                  number: 8989
     - host: sonarr.10.0.0.10.nip.io
       http:
         paths:

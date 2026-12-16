@@ -41,11 +41,11 @@ spec:
               value: "8080"
             - name: GLANCE_ASSETS
               value: /app/assets
-            # Links the browser opens (hostnames follow review R2's quick fix).
+            # Links the browser opens (*.home.alex-berry.net over HTTPS since 17 Dec).
             - name: JELLYFIN_URL
-              value: http://jellyfin.10.0.0.10.nip.io
+              value: https://jellyfin.home.alex-berry.net
             - name: REQUESTS_URL
-              value: http://jellyseerr.10.0.0.10.nip.io
+              value: https://jellyseerr.home.alex-berry.net
             - name: MEALIE_URL
               value: https://mealie.alex-berry.net
             # In-cluster URLs Glance calls itself (never via the gateway).
@@ -133,7 +133,21 @@ metadata:
   name: flat-page
 spec:
   ingressClassName: traefik
+  # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager). nip.io kept until the migration is done.
+  tls:
+    - hosts:
+        - flat.home.alex-berry.net
   rules:
+    - host: flat.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: flat-page
+                port:
+                  name: http
     - host: flat.10.0.0.10.nip.io
       http:
         paths:

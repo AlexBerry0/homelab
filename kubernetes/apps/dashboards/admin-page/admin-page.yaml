@@ -75,33 +75,33 @@ spec:
                   fieldPath: status.podIP
             # The pod IP is needed for the kubelet's probes (Homepage docs).
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "$(MY_POD_IP):3000,admin.10.0.0.10.nip.io"
+              value: "$(MY_POD_IP):3000,admin.home.alex-berry.net,admin.10.0.0.10.nip.io"
             - name: HOMEPAGE_VAR_JELLYFIN_URL
-              value: "http://jellyfin.10.0.0.10.nip.io"
+              value: "https://jellyfin.home.alex-berry.net"
             - name: HOMEPAGE_VAR_JELLYFIN_API
               value: "http://jellyfin.media.svc.cluster.local:8096"
             - name: HOMEPAGE_VAR_SEERR_URL
-              value: "http://jellyseerr.10.0.0.10.nip.io"
+              value: "https://jellyseerr.home.alex-berry.net"
             - name: HOMEPAGE_VAR_SEERR_API
               value: "http://jellyseerr.media.svc.cluster.local:5055"
             - name: HOMEPAGE_VAR_SONARR_URL
-              value: "http://sonarr.10.0.0.10.nip.io"
+              value: "https://sonarr.home.alex-berry.net"
             - name: HOMEPAGE_VAR_SONARR_API
               value: "http://sonarr.media.svc.cluster.local:8989"
             - name: HOMEPAGE_VAR_RADARR_URL
-              value: "http://radarr.10.0.0.10.nip.io"
+              value: "https://radarr.home.alex-berry.net"
             - name: HOMEPAGE_VAR_RADARR_API
               value: "http://radarr.media.svc.cluster.local:7878"
             - name: HOMEPAGE_VAR_PROWLARR_URL
-              value: "http://prowlarr.10.0.0.10.nip.io"
+              value: "https://prowlarr.home.alex-berry.net"
             - name: HOMEPAGE_VAR_PROWLARR_API
               value: "http://prowlarr.media.svc.cluster.local:9696"
             - name: HOMEPAGE_VAR_QBIT_URL
-              value: "http://qbit.10.0.0.10.nip.io"
+              value: "https://qbit.home.alex-berry.net"
             - name: HOMEPAGE_VAR_QBIT_API
               value: "http://qbittorrent.media.svc.cluster.local:8080"
             - name: HOMEPAGE_VAR_HA_URL
-              value: "http://homeassistant.10.0.0.10.nip.io"
+              value: "https://homeassistant.home.alex-berry.net"
             - name: HOMEPAGE_VAR_HA_API
               value: "http://homeassistant.household.svc.cluster.local:8123"
             - name: HOMEPAGE_VAR_MEALIE_URL
@@ -109,7 +109,7 @@ spec:
             - name: HOMEPAGE_VAR_MEALIE_API
               value: "http://mealie.household.svc.cluster.local:9000"
             - name: HOMEPAGE_VAR_GRAFANA_URL
-              value: "http://grafana.10.0.0.10.nip.io"
+              value: "https://grafana.home.alex-berry.net"
             - name: HOMEPAGE_VAR_GRAFANA_API
               value: "http://grafana.monitoring.svc.cluster.local"
             - name: HOMEPAGE_VAR_ARGO_URL
@@ -289,7 +289,21 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: dashboards-lab-only@kubernetescrd
 spec:
   ingressClassName: traefik
+  # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager). nip.io kept until the migration is done.
+  tls:
+    - hosts:
+        - admin.home.alex-berry.net
   rules:
+    - host: admin.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: admin-page
+                port:
+                  name: http
     - host: admin.10.0.0.10.nip.io
       http:
         paths:

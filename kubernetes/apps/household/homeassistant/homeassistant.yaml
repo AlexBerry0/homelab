@@ -72,7 +72,20 @@ metadata:
   namespace: household
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - homeassistant.home.alex-berry.net
   rules:
+    - host: homeassistant.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: "/"
+            backend:
+              service:
+                name: homeassistant
+                port:
+                  number: 8123
     - host: homeassistant.10.0.0.10.nip.io
       http:
         paths:
