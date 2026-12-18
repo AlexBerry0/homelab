@@ -18,27 +18,33 @@
     interfaces = {
       lan0.ipv4.addresses = [
         {
-          address = "10.0.0.2";
+          address = "10.0.0.1";
           prefixLength = 24;
         }
       ];
       wan0.useDHCP = true;
     };
-    defaultGateway = {
-      address = "10.0.0.1";
-      interface = "lan0"; # required with networkd
-    };
-    nameservers = ["10.0.0.1"];
+    nameservers = ["1.1.1.1" "1.0.0.1"];
     nftables.enable = true;
     firewall = {
       filterForward = true;
       logRefusedConnections = true;
       interfaces = {
-        lan0.allowedTCPPorts = [22];
+        lan0.allowedTCPPorts = [22 53];
+        lan0.allowedUDPPorts = [53 67];
         tailscale0.allowedTCPPorts = [22];
       };
       extraForwardRules = ''
         iifname "tailscale0" oifname "lan0" ip daddr 10.0.0.0/24 accept
+      '';
+    };
+    nftables.tables.flat-door = {
+      family = "ip";
+      content = ''
+        chain prerouting {
+          type nat hook prerouting priority dstnat; policy accept;
+          iifname "wan0" ip daddr 10.0.0.10 tcp dport 443 dnat to 10.0.0.10:9443
+        }
       '';
     };
     nat = {
@@ -70,10 +76,24 @@
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8153", TEST=="power/control", ATTR{power/control}="on"
   '';
-
+  services.dnsmasq = {
+    enable = true;
+    resolveLocalQueries = false;
+    settings = {
+      interface = "lan0";
+      bind-dynamic = true;
+      dhcp-range = "10.0.0.100,10.0.0.200,12h";
+      dhcp-option = ["option:router,10.0.0.1" "option:dns-server,10.0.0.1"];
+      server = ["1.1.1.1" "1.0.0.1"];
+      no-resolv = true;
+      domain-needed = true;
+      bogus-priv = true;
+    };
+  };
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "server";
+    openFirewall = true;
     extraSetFlags = ["--advertise-routes=10.0.0.0/24"];
   };
 
