@@ -99,7 +99,7 @@ spec:
               routes:
                 - matchers: ['alertname="Watchdog"']
                   receiver: watchdog
-                  repeat_interval: 1h
+                  repeat_interval: 15m
             receivers:
               - name: alerts
                 webhook_configs:

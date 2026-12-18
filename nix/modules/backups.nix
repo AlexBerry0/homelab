@@ -59,7 +59,10 @@
     checkOpts = ["--read-data-subset=5%"];
     inhibitsSleep = true;
   };
-  systemd.tmpfiles.rules = ["d /var/lib/node-exporter/textfile 0755 root root -"];
+  systemd.tmpfiles.rules = [
+    "d /var/lib/node-exporter/textfile 0755 root root -"
+    "d /var/lib/rancher/k3s/storage 0700 root root -"
+  ];
   systemd.services.restic-backups-r2.serviceConfig.ExecStartPost = [
     (pkgs.writeShellScript "restic-prom" ''
       set -eu
