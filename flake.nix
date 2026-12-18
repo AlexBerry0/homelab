@@ -41,6 +41,14 @@
           ./nix/hosts/desktop2
         ];
       };
+      gateway = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          sops-nix.nixosModules.sops
+          disko.nixosModules.disko
+          ./nix/hosts/gateway
+        ];
+      };
     };
     devShells = nixpkgs.lib.genAttrs ["aarch64-darwin" "x86_64-linux"] (system: let
       pkgs = nixpkgs.legacyPackages.${system};

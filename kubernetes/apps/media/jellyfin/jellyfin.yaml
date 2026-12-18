@@ -77,6 +77,8 @@ kind: Ingress
 metadata:
   name: jellyfin
   namespace: media
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure,flat
 spec:
   ingressClassName: traefik
   tls:

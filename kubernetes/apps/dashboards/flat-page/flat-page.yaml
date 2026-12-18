@@ -131,6 +131,8 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: flat-page
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure,flat
 spec:
   ingressClassName: traefik
   # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager).

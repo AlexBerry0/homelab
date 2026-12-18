@@ -15,6 +15,7 @@ spec:
       valuesObject:
         ports:
           web:
+            asDefault: true
             http:
               redirections:
                 entryPoint:
@@ -25,9 +26,19 @@ spec:
             expose:
               default: true
           websecure:
+            asDefault: true
             port: 443
             expose:
               default: true
+          flat:
+            port: 9443
+            exposedPort: 9443
+            protocol: TCP
+            expose:
+              default: true
+            http:
+              tls:
+                enabled: true
         nodeSelector:
           svccontroller.k3s.cattle.io/enablelb: "true"
         service:

@@ -72,6 +72,8 @@ kind: Ingress
 metadata:
   name: jellyseerr
   namespace: media
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure,flat
 spec:
   ingressClassName: traefik
   tls:
