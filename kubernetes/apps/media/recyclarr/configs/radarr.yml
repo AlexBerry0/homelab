@@ -43,12 +43,6 @@ radarr:
           # Last resorts: lower than wanted
           - name: HDTV-1080p
           - name: HDTV-720p
-          - name: Bluray-576p
-          - name: Bluray-480p
-          - name: WEB 480p
-            qualities: [WEBRip-480p, WEBDL-480p]
-          - name: DVD
-          - name: SDTV
         # Lets the x265 (HD) override below through (-100 is not below -100);
         # LQ and other unwanted formats stay at -10000 and remain blocked.
         min_format_score: -100
