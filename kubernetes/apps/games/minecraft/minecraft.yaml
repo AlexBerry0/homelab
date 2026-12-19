@@ -47,24 +47,35 @@ spec:
             - name: TYPE
               value: PAPER
             - name: VERSION
-              value: "26.4.1"
+              value: "26.3"
+            - name: PAPER_BUILD
+              value: "277"
             - name: MEMORY
               value: 5G
+            - name: MAX_PLAYERS
+              value: "12"
+            - name: DIFFICULTY
+              value: normal
+            - name: VIEW_DISTANCE
+              value: "8"
+            - name: SIMULATION_DISTANCE
+              value: "6"
+            - name: ONLINE_MODE
+              value: "TRUE"
             - name: TZ
               value: "Pacific/Auckland"
             - name: ENABLE_WHITELIST
               value: "TRUE"
             - name: ENFORCE_WHITELIST
               value: "TRUE"
-            - name: WHITELIST
-              value: |
-                ChaoticEvilPanda
+            - name: EXISTING_WHITELIST_FILE
+              value: SKIP
+            - name: EXISTING_OPS_FILE
+              value: SKIP
+            - name: ENFORCE_SECURE_PROFILE
+              value: "FALSE"
             - name: MOTD
               value: "Homelab"
-            - name: PLUGINS
-              value: |
-                https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
-                https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
           ports:
             - name: java
               containerPort: 25565
@@ -72,6 +83,9 @@ spec:
             - name: bedrock
               containerPort: 19132
               protocol: UDP
+            - name: bedrock-signal
+              containerPort: 19132
+              protocol: TCP
           resources:
             requests:
               memory: "5632Mi"
@@ -111,3 +125,7 @@ spec:
       port: 19132
       targetPort: bedrock
       protocol: UDP
+    - name: bedrock-signal
+      port: 19132
+      targetPort: bedrock-signal
+      protocol: TCP
