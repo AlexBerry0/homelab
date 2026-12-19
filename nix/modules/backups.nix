@@ -34,6 +34,7 @@
       "/var/lib/rancher/k3s/storage/*_monitoring_server-volume-victoriametrics-*"
       "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/cache"
       "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/data/metadata"
+      "/var/lib/rancher/k3s/storage/*_games_minecraft-data"
     ];
     backupPrepareCommand = ''
       set -euo pipefail
