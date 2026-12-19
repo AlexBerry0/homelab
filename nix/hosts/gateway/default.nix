@@ -38,6 +38,8 @@
         iifname "tailscale0" oifname "lan0" ip daddr 10.0.0.0/24 accept
         iifname "lan0" oifname "wan0" ip daddr 192.168.50.0/24 drop
         iifname "wan0" oifname "lan0" ip daddr 10.0.0.10 meta l4proto { tcp, udp } th dport 53 accept
+        iifname "wan0" oifname "lan0" ip daddr 10.0.0.10 tcp dport 25565 accept
+        iifname "wan0" oifname "lan0" ip daddr 10.0.0.10 udp dport 19132 accept
       '';
     };
     nftables.tables.flat-door = {

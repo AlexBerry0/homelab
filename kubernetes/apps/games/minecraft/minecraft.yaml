@@ -1,0 +1,113 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minecraft-data
+  namespace: games
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  resources:
+    requests:
+      storage: 10Gi
+  volumeMode: Filesystem
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minecraft
+  namespace: games
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: minecraft
+  template:
+    metadata:
+      labels:
+        app: minecraft
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: desktop2
+      tolerations:
+        - key: homelab/wol
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      containers:
+        - name: minecraft
+          image: itzg/minecraft-server:2026.12.0-java25
+          env:
+            - name: EULA
+              value: "TRUE"
+            - name: TYPE
+              value: PAPER
+            - name: VERSION
+              value: "26.4.1"
+            - name: MEMORY
+              value: 5G
+            - name: TZ
+              value: "Pacific/Auckland"
+            - name: ENABLE_WHITELIST
+              value: "TRUE"
+            - name: ENFORCE_WHITELIST
+              value: "TRUE"
+            - name: WHITELIST
+              value: |
+                ChaoticEvilPanda
+            - name: MOTD
+              value: "Homelab"
+            - name: PLUGINS
+              value: |
+                https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
+                https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+          ports:
+            - name: java
+              containerPort: 25565
+              protocol: TCP
+            - name: bedrock
+              containerPort: 19132
+              protocol: UDP
+          resources:
+            requests:
+              memory: "5632Mi"
+              cpu: "2"
+            limits:
+              memory: "6Gi"
+          readinessProbe:
+            exec:
+              command: ["mc-health"]
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: minecraft-data
+              mountPath: /data
+      volumes:
+        - name: minecraft-data
+          persistentVolumeClaim:
+            claimName: minecraft-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minecraft
+  namespace: games
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    app: minecraft
+  ports:
+    - name: java
+      port: 25565
+      targetPort: java
+      protocol: TCP
+    - name: bedrock
+      port: 19132
+      targetPort: bedrock
+      protocol: UDP
