@@ -45,14 +45,14 @@ spec:
                       annotations:
                         summary: "{{ $labels.exported_namespace }}/{{ $labels.deployment }} has fewer ready replicas than wanted"
                     - alert: PVCAlmostFull
-                      expr: kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.1
+                      expr: kubelet_volume_stats_available_bytes{job="kubernetes-nodes"} / kubelet_volume_stats_capacity_bytes{job="kubernetes-nodes"} < 0.1
                       for: 15m
                       labels:
                         severity: warning
                       annotations:
                         summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is over 90% full"
                     - alert: TunnelDown
-                      expr: sum(cloudflared_tunnel_ha_connections) < 1
+                      expr: (sum(cloudflared_tunnel_ha_connections) < 1) or absent(cloudflared_tunnel_ha_connections)
                       for: 5m
                       labels:
                         severity: critical

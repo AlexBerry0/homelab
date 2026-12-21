@@ -35,11 +35,18 @@
       "groupSlug": "trash-media-suite"
     },
     {
-      "description": "Avoids qbittorrent using an ancient version named after a version of ubuntu",
+      "description": "Avoids qbittorrent using an ancient version named after a version of ubuntu (raise when qBittorrent 6 ships)",
       "matchPackageNames": [
         "lscr.io/linuxserver/qbittorrent"
       ],
-      "allowedVersions": "<20"
+      "allowedVersions": "<6"
+    },
+    {
+      "description": "Parse linuxserver jellyfin tags without jumping Ubuntu base",
+      "matchPackageNames": [
+        "ghcr.io/linuxserver/jellyfin"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)ubu(?<compatibility>\\d+)-ls(?<patch>\\d+)$"
     }
   ]
 }

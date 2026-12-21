@@ -20,6 +20,8 @@ metadata:
   name: jellyseerr
   namespace: media
 spec:
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: jellyseerr
@@ -40,6 +42,13 @@ spec:
               cpu: "1000m"
           ports:
             - containerPort: 5055
+          readinessProbe:
+            httpGet:
+              path: /api/v1/status
+              port: 5055
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 6
           volumeMounts:
             - name: jellyseerr-config
               mountPath: /app/config

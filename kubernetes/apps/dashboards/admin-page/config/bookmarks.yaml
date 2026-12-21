@@ -30,7 +30,7 @@
           href: https://argo-cd.readthedocs.io/en/stable/
     - NixOS options:
         - icon: si-nixos
-          href: https://search.nixos.org/options?channel=26.05
+          href: https://search.nixos.org/options?channel=26.11
     - k3s:
         - icon: si-k3s
           href: https://docs.k3s.io/

@@ -52,6 +52,26 @@ sonarr:
         # Lets the x265 (HD) override below through (-100 is not below -100);
         # LQ and other unwanted formats stay at -10000 and remain blocked.
         min_format_score: -100
+      # Anime / Dual Audio profile: merges 1080p (and 720p) sources so CF scores
+      # (e.g. Anime Dual Audio +2000) beat source differences. Remux-1080p is left
+      # out to keep sizes sensible on the 916 GiB HDD.
+      # Set min_format_score to 2000 to refuse sub-only releases completely.
+      - trash_id: 20e0fc959f1f1704bed501f23bdae76f # [Anime] Remux-1080p
+        name: Anime 1080p (Dual Audio)
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Merged 1080p
+          until_score: 10000
+        min_format_score: 0
+        qualities:
+          - name: Merged 1080p
+            qualities: [WEBRip-1080p, WEBDL-1080p, Bluray-1080p]
+          - name: Merged 720p
+            qualities: [WEBRip-720p, WEBDL-720p, Bluray-720p]
+          - name: HDTV-1080p
+          - name: HDTV-720p
 
     # x265 at 1080p and below is a last resort, not a hard block (guide: -10000).
     custom_formats:
@@ -60,6 +80,13 @@ sonarr:
         assign_scores_to:
           - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
             score: -100
+      # Prefer Dual Audio on the Anime profile.
+      # Check extra IDs (e.g. Dubs Only) with: recyclarr list custom-formats sonarr
+      - trash_ids:
+          - 418f50b10f1907201b6cfdf881f467b7 # Anime Dual Audio
+        assign_scores_to:
+          - trash_id: 20e0fc959f1f1704bed501f23bdae76f # [Anime] Remux-1080p
+            score: 2000
 
     custom_format_groups:
       ################################################################################
@@ -84,6 +111,8 @@ sonarr:
           select:
             # - 9b64dff695c2115facf1b6ea59c9bd07  # x265 (no HDR/DV)
         - trash_id: 74aff4168620ed49dcc67e92b2c2a5b4 # [Optional] Language Profiles
+          assign_scores_to:
+            - trash_id: 72dae194fc92bf828f32cde7744e51a1 # WEB-1080p
           exclude:
             # - ae575f95ab639ba5d15f663bf019e3e8  # Language: Not Original
           select:

@@ -44,6 +44,11 @@
       mkdir -p "$dst"
       find "$src" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
         while IFS= read -r -d "" db; do
+          magic="$(LC_ALL=C head -c 15 "$db" | tr -d '\000')"
+          if [ "$magic" != "SQLite format 3" ]; then
+            echo "restic-prepare: skipping non-SQLite file $db"
+            continue
+          fi
           rel="''${db#"$src"/}"
           mkdir -p "$dst/$(dirname "$rel")"
           ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$db" ".backup '$dst/$rel'"

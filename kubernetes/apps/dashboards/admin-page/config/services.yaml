@@ -132,9 +132,6 @@
         namespace: argocd
         app: argocd-server
         podSelector: app.kubernetes.io/name=argocd-server
-        # Errors until argocd-server serves plain HTTP inside the cluster
-        # (server.insecure: "true" in argocd-cmd-params-cm, an Argo change):
-        # today port 80 redirects to HTTPS, which Homepage won't follow.
         widget:
           type: argocd
           url: "{{HOMEPAGE_VAR_ARGO_API}}"

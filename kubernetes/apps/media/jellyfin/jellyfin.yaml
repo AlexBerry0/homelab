@@ -20,6 +20,8 @@ metadata:
   name: jellyfin
   namespace: media
 spec:
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: jellyfin
@@ -37,9 +39,15 @@ spec:
               cpu: "200m"
             limits:
               memory: "2Gi"
-              cpu: "2000m"
           ports:
             - containerPort: 8096
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8096
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 6
           volumeMounts:
             - name: jellyfin-config
               mountPath: "/config"
