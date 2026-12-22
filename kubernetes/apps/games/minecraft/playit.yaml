@@ -29,6 +29,9 @@ spec:
       containers:
         - name: playit
           image: ghcr.io/playit-cloud/playit-agent:2.1.1
+          args:
+            - --socket-path
+            - /tmp/playit.sock
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -36,6 +39,8 @@ spec:
               drop:
                 - ALL
           env:
+            - name: CERT_DIR
+              value: /tmp
             - name: SECRET_KEY_FILE
               value: /run/secrets/playit/SECRET_KEY
           volumeMounts:
