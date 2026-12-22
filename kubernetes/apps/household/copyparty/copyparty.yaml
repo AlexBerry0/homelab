@@ -60,9 +60,6 @@ spec:
       containers:
         - name: copyparty
           image: ghcr.io/9001/copyparty-ac:1.20.29
-          args:
-            - -c
-            - /cfg/copyparty.conf
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
