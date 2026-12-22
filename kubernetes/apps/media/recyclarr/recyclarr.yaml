@@ -25,7 +25,7 @@ spec:
             - args:
                 - recyclarr
                 - sync
-              image: ghcr.io/recyclarr/recyclarr:9.1.0
+              image: ghcr.io/recyclarr/recyclarr:9.2.0
               name: recyclarr
               resources:
                 limits:
