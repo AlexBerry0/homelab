@@ -36,6 +36,7 @@
       "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/cache"
       "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/data/metadata"
       "/var/lib/rancher/k3s/storage/*_games_minecraft-data"
+      "/var/lib/rancher/k3s/storage/*_household_copyparty-cfg/hists"
     ];
     backupPrepareCommand = ''
       set -euo pipefail
@@ -48,7 +49,8 @@
         -path "$src/*_monitoring_server-volume-victoria-logs-*" -o \
         -path "$src/*_media_jellyfin-config/cache" -o \
         -path "$src/*_media_jellyfin-config/data/metadata" -o \
-        -path "$src/*_games_minecraft-data" \
+        -path "$src/*_games_minecraft-data" -o \
+        -path "$src/*_household_copyparty-cfg/hists" \
       \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
         while IFS= read -r -d "" db; do
           magic="$(LC_ALL=C head -c 15 "$db" | tr -d '\000')"
