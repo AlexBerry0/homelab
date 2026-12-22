@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: "https://victoriametrics.github.io/helm-charts"
     chart: victoria-metrics-alert
-    targetRevision: 0.55.0
+    targetRevision: 0.56.0
     helm:
       valuesObject:
         server:
