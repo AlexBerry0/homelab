@@ -3,6 +3,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ../../modules/base.nix
+    ../../modules/monitoring.nix
     ../../modules/break-glass.nix
   ];
 
@@ -32,11 +33,15 @@
       interfaces = {
         lan0.allowedTCPPorts = [22 53];
         lan0.allowedUDPPorts = [53 67];
+        wan0.allowedUDPPorts = [41641];
         tailscale0.allowedTCPPorts = [22];
       };
+      extraInputRules = ''
+        iifname "lan0" ip saddr 10.0.0.10 tcp dport { 9100, 9633 } accept
+      '';
       extraForwardRules = ''
         iifname "tailscale0" oifname "lan0" ip daddr 10.0.0.0/24 accept
-        iifname "lan0" oifname "wan0" ip daddr 192.168.50.0/24 drop
+        iifname "lan0" oifname "wan0" ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } drop
         iifname "wan0" oifname "lan0" ip daddr 10.0.0.10 meta l4proto { tcp, udp } th dport 53 accept
         iifname "wan0" oifname "lan0" ip daddr 10.0.0.10 tcp dport 25565 accept
         iifname "wan0" oifname "lan0" ip daddr 10.0.0.10 udp dport 19132 accept
@@ -95,10 +100,16 @@
       bogus-priv = true;
     };
   };
+  services.prometheus.exporters.node = {
+    enable = true;
+    port = 9100;
+    enabledCollectors = ["systemd"];
+    openFirewall = false;
+  };
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "server";
-    openFirewall = true;
+    openFirewall = false;
     extraSetFlags = ["--advertise-routes=10.0.0.0/24"];
   };
 

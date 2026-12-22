@@ -30,6 +30,9 @@ spec:
       labels:
         app: homeassistant
     spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: yoga6
       containers:
         - name: homeassistant
           image: ghcr.io/home-assistant/home-assistant:2026.12.2
@@ -40,6 +43,13 @@ spec:
             limits:
               memory: "1Gi"
               cpu: "1000m"
+          readinessProbe:
+            httpGet:
+              path: /manifest.json
+              port: 8123
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 6
           ports:
             - containerPort: 8123
           env:

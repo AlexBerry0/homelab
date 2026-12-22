@@ -3,6 +3,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ../../modules/base.nix
+    ../../modules/k3s-common.nix
     ../../modules/k3s-server.nix
     ../../modules/break-glass.nix
     ../../modules/backups.nix

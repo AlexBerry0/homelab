@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./media.yaml
+  - ./household.yaml
+  - ./monitoring.yaml
+  - ./dashboards.yaml
+  - ./edge.yaml
+  - ./adguard.yaml
+  - ./games.yaml

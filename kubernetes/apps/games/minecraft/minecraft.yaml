@@ -31,6 +31,7 @@ spec:
       labels:
         app: minecraft
     spec:
+      automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/hostname: desktop2
       tolerations:
@@ -51,7 +52,7 @@ spec:
             - name: PAPER_BUILD
               value: "277"
             - name: MEMORY
-              value: 5G
+              value: 4G
             - name: MAX_PLAYERS
               value: "12"
             - name: DIFFICULTY
@@ -88,7 +89,7 @@ spec:
               protocol: TCP
           resources:
             requests:
-              memory: "5632Mi"
+              memory: "4608Mi"
               cpu: "2"
             limits:
               memory: "6Gi"

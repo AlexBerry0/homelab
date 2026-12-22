@@ -17,15 +17,33 @@ spec:
       labels:
         app: playit
     spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: yoga6
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: playit
           image: ghcr.io/playit-cloud/playit-agent:2.1.1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           env:
-            - name: SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: playit-secret
-                  key: SECRET_KEY
+            - name: SECRET_KEY_FILE
+              value: /run/secrets/playit/SECRET_KEY
+          volumeMounts:
+            - name: playit-secret
+              mountPath: /run/secrets/playit
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               memory: "32Mi"
@@ -33,3 +51,9 @@ spec:
             limits:
               memory: "128Mi"
               cpu: "100m"
+      volumes:
+        - name: playit-secret
+          secret:
+            secretName: playit-secret
+        - name: tmp
+          emptyDir: {}

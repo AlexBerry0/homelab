@@ -44,6 +44,13 @@ spec:
         service:
           spec:
             externalTrafficPolicy: Local
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
   destination:
     server: "https://kubernetes.default.svc"
     namespace: traefik

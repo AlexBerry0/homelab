@@ -17,6 +17,19 @@
     ]
   },
 
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/bootstrap/kustomization\\.yaml$/"
+      ],
+      "matchStrings": [
+        "https://raw\\.githubusercontent\\.com/(?<depName>[^/]+/[^/]+)/(?<currentValue>[^/]+)/"
+      ],
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+
   "packageRules": [
     {
       "description": "Group minor and patch updates for the media suite",
@@ -37,7 +50,7 @@
     {
       "description": "Avoids qbittorrent using an ancient version named after a version of ubuntu (raise when qBittorrent 6 ships)",
       "matchPackageNames": [
-        "lscr.io/linuxserver/qbittorrent"
+        "ghcr.io/linuxserver/qbittorrent"
       ],
       "allowedVersions": "<6"
     },

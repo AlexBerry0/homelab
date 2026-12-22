@@ -8,3 +8,4 @@ patches:
   - path: argocd-cm-patch.yaml
   - path: argocd-rbac-patch.yaml
   - path: argocd-cmd-params-patch.yaml
+  - path: argocd-notifications-cm-patch.yaml

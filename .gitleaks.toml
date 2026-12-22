@@ -1,0 +1,12 @@
+title = "gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SOPS encrypted files and recipient config"
+paths = [
+  '.*\.enc\.ya?ml$',
+  '^nix/secrets/.*\.yaml$',
+  '^\.sops\.yaml$',
+]

@@ -35,26 +35,27 @@ labels:
     - '^(?!.*\b(stock|broth|bouillon|seasoning|noodles?)\b).*\b(beef|steak|mince|lamb|pork|chicken|turkey|venison|chops?|brisket|ribs?)\b'
     - '\b(ham|salami|prosciutto|chorizo|pastrami|bacon|pancetta|pepperoni|kielbasa|sausages?|hot dogs?|corned beef|meatballs?)\b'
   Seafood:
-    - '\b(fish|salmon|tarakihi|snapper|hoki|prawns?|shrimp|mussels?|scallops?|squid|calamari|oysters?|tuna)\b(?! (sauce|stock))'
+    - '^(?!.*\b(canned|tinned)\b).*\b(fish|salmon|tarakihi|snapper|hoki|prawns?|shrimp|mussels?|scallops?|squid|calamari|oysters?|tuna)\b(?! (sauce|stock))'
   Dairy Products:
-    - '(?<!coconut )\b(milk|cream)\b'
-    - '\b(cheese|cheddar|parmesan|mozzarella|feta|halloumi|(?<!peanut )butter(?! beans?)|yogh?urt|sour cream|eggs?|custard|ricotta|mascarpone)\b'
+    - '(?<!coconut )(?<!chocolate )\b(milk|cream)\b(?! (cheese|crackers?))'
+    - '^(?!.*\bice cream\b).*\b(cheese|cheddar|parmesan|mozzarella|feta|halloumi|(?<!peanut )butter(?! beans?)|yogh?urt|sour cream|eggs?|custard|ricotta|mascarpone)\b'
   Canned Goods:
     # beans and pulses go here, never Grains — even "rice beans" (fresh green/runner/broad beans are Produce)
     - '(?<!green )(?<!runner )(?<!broad )\bbeans?\b'
     - '\b(white|black|kidney|pinto|navy|haricot|butter|cannellini|borlotti|lima|mung|adzuki|black-eyed|baked) beans?\b'
-    - '\b(chickpeas?|garbanzos?|lentils?|split peas|dhal|dal|cannellini|borlotti|edamame)\b'
+    - '\b(chickpeas?|garbanzos?|lentils?|split peas|dhal|dal|edamame)\b'
     - '\b(canned|tinned|chopped tomatoes|coconut (milk|cream))\b'
   Grains:
     - '^(?!.*\b(beans?|peas|lentils?|chickpeas?|crackers?|flour|vinegar|paper|wine|bran)\b).*\b(rice|quinoa|couscous|bulgur|barley|farro|polenta|oats|porridge|cereal|pasta|spaghetti|penne|fusilli|macaroni|lasagne|noodles?)\b'
   Baking:
-    - '\b(flour|sugar|baking (powder|soda)|yeast|cocoa|vanilla|icing|cornflour|cornstarch)\b'
+    - '^(?!.*\bsugar snap\b).*\b(flour|sugar|baking (powder|soda)|yeast|cocoa|vanilla|icing|cornflour|cornstarch)\b'
   Oils:
     - '\b(oil|ghee)\b'
   Condiments:
     - '\b(vinegar|soy sauce|fish sauce|sauce|ketchup|mayonnaise|mayo|mustard|stock|broth|gravy|paste|passata|salsa|relish|chutney|honey|jam|peanut butter)\b'
   Spices:
-    - '\b(salt|pepper|spices?|cumin|paprika|turmeric|cinnamon|nutmeg|oregano|curry powder|chilli (flakes|powder)|garam masala|dried \w+|ground \w+)\b'
+    - '\b(salt|pepper|spices?|cumin|paprika|turmeric|cinnamon|nutmeg|oregano|curry powder|chilli (flakes|powder)|garam masala)\b'
+    - '\b(dried|ground) (coriander|parsley|basil|mint|thyme|rosemary|dill|chives|ginger|garlic|onion|cumin|paprika|turmeric|cinnamon|nutmeg|oregano|cardamom|cloves?|mustard|allspice|pepper)\b'
   Snacks:
     - '\b(chips|crisps|crackers|popcorn|pretzels|nuts?|almonds?|cashews?)\b'
   Sweets:

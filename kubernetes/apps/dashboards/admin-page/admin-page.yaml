@@ -50,7 +50,9 @@ spec:
         app: admin-page
     spec:
       serviceAccountName: admin-page
-      automountServiceAccountToken: true   # needed for the cluster widgets (read-only role above)
+      automountServiceAccountToken: true
+      nodeSelector:
+        kubernetes.io/hostname: yoga6   # needed for the cluster widgets (read-only role above)
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -141,7 +143,7 @@ spec:
             - name: HOMEPAGE_VAR_METRIC5_LABEL
               value: "Requests (24 h)"
             - name: HOMEPAGE_VAR_METRIC5_QUERY
-              value: "sum(increase(traefik_entrypoint_requests_total{entrypoint=~'web|websecure'}[24h]))"
+              value: "sum(increase(traefik_entrypoint_requests_total{entrypoint=~'web|websecure|flat'}[24h]))"
             - name: HOMEPAGE_VAR_METRIC6_LABEL
               value: "5xx errors (24 h)"
             - name: HOMEPAGE_VAR_METRIC6_QUERY

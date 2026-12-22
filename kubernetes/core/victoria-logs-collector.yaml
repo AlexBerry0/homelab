@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: victoria-logs-collector
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "https://victoriametrics.github.io/helm-charts/"
+    chart: victoria-logs-collector
+    targetRevision: 0.3.11
+    helm:
+      valuesObject:
+        remoteWrite:
+          - url: http://victoria-logs-victoria-logs-single-server.monitoring.svc:9428
+            maxDiskUsagePerURL: 1GB
+        defaultVolumes:
+          - name: varlog
+            hostPath:
+              path: /var/log
+        defaultVolumeMounts:
+          - name: varlog
+            mountPath: /var/log
+            readOnly: true
+        tolerations:
+          - key: homelab/wol
+            operator: Equal
+            value: "true"
+            effect: NoSchedule
+        resources:
+          requests:
+            cpu: 10m
+            memory: 48Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

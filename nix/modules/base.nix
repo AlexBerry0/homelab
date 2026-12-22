@@ -1,4 +1,6 @@
 {pkgs, ...}: {
+  boot.loader.systemd-boot.configurationLimit = 10;
+
   nix = {
     settings = {
       experimental-features = ["nix-command" "flakes"];
@@ -33,8 +35,6 @@
     ];
   };
   security.sudo.wheelNeedsPassword = false;
-
-  services.k3s.package = pkgs.k3s_1_35;
 
   time.timeZone = "Pacific/Auckland";
 

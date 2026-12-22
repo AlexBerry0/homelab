@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: victoria-logs
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "https://victoriametrics.github.io/helm-charts/"
+    chart: victoria-logs-single
+    targetRevision: 0.13.15
+    helm:
+      valuesObject:
+        server:
+          nodeSelector:
+            kubernetes.io/hostname: yoga6
+          retentionPeriod: 14d
+          retentionDiskSpaceUsage: "8"
+          persistentVolume:
+            enabled: true
+            storageClassName: local-path
+            size: 10Gi
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

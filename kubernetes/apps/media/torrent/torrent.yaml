@@ -77,6 +77,7 @@ spec:
       labels:
         app: torrent
     spec:
+      automountServiceAccountToken: false
       dnsConfig:
         options:
           - name: ndots
@@ -96,6 +97,13 @@ spec:
             capabilities:
               add:
                 - NET_ADMIN
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - "ip rule del table 51820 2>/dev/null || true; ip -6 rule del table 51820 2>/dev/null || true"
           startupProbe:
             exec:
               command:
@@ -149,16 +157,21 @@ spec:
               value: "1320"
       containers:
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.3.1
+          image: ghcr.io/linuxserver/qbittorrent:5.3.1
           resources:
             requests:
               memory: "256Mi"
               cpu: "100m"
             limits:
-              memory: "1Gi"
+              memory: "768Mi"
               cpu: "1000m"
           ports:
             - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
           volumeMounts:
             - name: qbittorrent-config
               mountPath: "/config"
@@ -180,10 +193,16 @@ spec:
               memory: "128Mi"
               cpu: "50m"
             limits:
-              memory: "512Mi"
+              memory: "384Mi"
               cpu: "500m"
           ports:
             - containerPort: 9696
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 9696
+            initialDelaySeconds: 15
+            periodSeconds: 10
           volumeMounts:
             - name: prowlarr-data
               mountPath: "/config"
@@ -201,10 +220,16 @@ spec:
               memory: "256Mi"
               cpu: "100m"
             limits:
-              memory: "1Gi"
+              memory: "768Mi"
               cpu: "1000m"
           ports:
             - containerPort: 7878
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 7878
+            initialDelaySeconds: 15
+            periodSeconds: 10
           volumeMounts:
             - name: radarr-data
               mountPath: "/config"
@@ -224,10 +249,16 @@ spec:
               memory: "256Mi"
               cpu: "100m"
             limits:
-              memory: "1Gi"
+              memory: "768Mi"
               cpu: "1000m"
           ports:
             - containerPort: 8989
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 8989
+            initialDelaySeconds: 15
+            periodSeconds: 10
           volumeMounts:
             - name: sonarr-data
               mountPath: "/config"
@@ -247,10 +278,15 @@ spec:
               memory: "128Mi"
               cpu: "50m"
             limits:
-              memory: "1Gi"
+              memory: "768Mi"
               cpu: "1000m"
           ports:
             - containerPort: 8191
+          readinessProbe:
+            tcpSocket:
+              port: 8191
+            initialDelaySeconds: 15
+            periodSeconds: 10
           volumeMounts:
             - name: flaresolverr-tmp
               mountPath: /tmp

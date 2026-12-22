@@ -67,6 +67,7 @@
           pkgs.alejandra
           pkgs.gitleaks
           pkgs.nixos-anywhere
+          pkgs.yq-go
         ];
       };
     });

@@ -18,6 +18,8 @@ spec:
     spec:
       # The flatmates' page gets no Kubernetes API access at all.
       automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: yoga6
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

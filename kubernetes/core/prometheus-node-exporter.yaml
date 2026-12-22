@@ -15,11 +15,24 @@ spec:
       valuesObject:
         extraArgs:
           - --collector.textfile.directory=/host/textfile
+          - --collector.systemd
+          - --collector.systemd.unit-include=(k3s|restic-backups-r2|sshd|systemd-networkd|smartd|prometheus-smartctl-exporter)\.service
         extraHostVolumeMounts:
           - name: textfile
             hostPath: /var/lib/node-exporter/textfile
             mountPath: /host/textfile
             readOnly: true
+          - name: dbus
+            hostPath: /run/dbus/system_bus_socket
+            mountPath: /var/run/dbus/system_bus_socket
+            readOnly: true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
         service:
           annotations:
             prometheus.io/port: "9100"

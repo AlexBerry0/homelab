@@ -15,19 +15,46 @@ spec:
       valuesObject:
         admin:
           existingSecret: grafana-admin
+        plugins:
+          - victoriametrics-logs-datasource
         persistence:
           enabled: true
           storageClassName: local-path
           size: 2Gi
+          annotations:
+            argocd.argoproj.io/sync-options: Delete=false
+        resources:
+          requests:
+            cpu: 20m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 640Mi
+        sidecar:
+          dashboards:
+            enabled: true
+            label: grafana_dashboard
+            labelValue: "1"
+            searchNamespace: monitoring
+            provider:
+              disableDelete: true
+              foldersFromFilesStructure: false
         datasources:
           datasources.yaml:
             apiVersion: 1
             datasources:
               - name: VictoriaMetrics
+                uid: VictoriaMetrics
                 type: prometheus
                 access: proxy
                 url: http://victoriametrics-victoria-metrics-single-server.monitoring.svc:8428
                 isDefault: true
+              - name: VictoriaLogs
+                uid: VictoriaLogs
+                type: victoriametrics-logs-datasource
+                access: proxy
+                url: http://victoria-logs-victoria-logs-single-server.monitoring.svc:9428
+                isDefault: false
         ingress:
           enabled: true
           ingressClassName: traefik

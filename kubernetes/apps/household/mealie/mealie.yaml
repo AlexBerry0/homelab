@@ -31,9 +31,24 @@ spec:
       labels:
         app: mealie
     spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: yoga6
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 911
+        runAsGroup: 911
+        fsGroup: 911
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: mealie
           image: ghcr.io/mealie-recipes/mealie:v3.33.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - containerPort: 9000
           env:
@@ -41,6 +56,24 @@ spec:
               value: "https://mealie.alex-berry.net"
             - name: TZ
               value: Pacific/Auckland
+          startupProbe:
+            httpGet:
+              path: /api/app/about
+              port: 9000
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/app/about
+              port: 9000
+            periodSeconds: 15
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/app/about
+              port: 9000
+            periodSeconds: 30
+            failureThreshold: 3
           volumeMounts:
             - name: data
               mountPath: /app/data

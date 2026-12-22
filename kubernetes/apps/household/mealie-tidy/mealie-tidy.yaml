@@ -18,6 +18,8 @@ spec:
         app: mealie-tidy
     spec:
       automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: yoga6
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

@@ -30,6 +30,7 @@ spec:
       labels:
         app: jellyfin
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: jellyfin
           image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls63

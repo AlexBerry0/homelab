@@ -1,0 +1,51 @@
+{
+  "tagOwners": {
+    "tag:mc-relay": [
+      "autogroup:admin"
+    ]
+  },
+  "grants": [
+    {
+      "src": [
+        "autogroup:admin"
+      ],
+      "dst": [
+        "autogroup:self"
+      ],
+      "ip": [
+        "*"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:admin"
+      ],
+      "dst": [
+        "10.0.0.0/24"
+      ],
+      "ip": [
+        "*"
+      ]
+    },
+    {
+      "src": [
+        "tag:mc-relay"
+      ],
+      "dst": [
+        "10.0.0.10"
+      ],
+      "ip": [
+        "tcp:25565",
+        "udp:19132",
+        "tcp:19132"
+      ]
+    }
+  ],
+  "autoApprovers": {
+    "routes": {
+      "10.0.0.0/24": [
+        "autogroup:admin"
+      ]
+    }
+  }
+}

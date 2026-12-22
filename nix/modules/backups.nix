@@ -32,6 +32,7 @@
       "/var/lib/rancher/k3s/storage/**/*-shm"
       "/var/lib/rancher/k3s/storage/**/*-journal"
       "/var/lib/rancher/k3s/storage/*_monitoring_server-volume-victoriametrics-*"
+      "/var/lib/rancher/k3s/storage/*_monitoring_server-volume-victoria-logs-*"
       "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/cache"
       "/var/lib/rancher/k3s/storage/*_media_jellyfin-config/data/metadata"
       "/var/lib/rancher/k3s/storage/*_games_minecraft-data"
@@ -41,8 +42,14 @@
       src=/var/lib/rancher/k3s/storage
       dst=/var/lib/restic-staging
       rm -rf "''${dst:?}"
-      mkdir -p "$dst"
-      find "$src" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
+      install -d -m 0711 "$dst"
+      find "$src" \( \
+        -path "$src/*_monitoring_server-volume-victoriametrics-*" -o \
+        -path "$src/*_monitoring_server-volume-victoria-logs-*" -o \
+        -path "$src/*_media_jellyfin-config/cache" -o \
+        -path "$src/*_media_jellyfin-config/data/metadata" -o \
+        -path "$src/*_games_minecraft-data" \
+      \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
         while IFS= read -r -d "" db; do
           magic="$(LC_ALL=C head -c 15 "$db" | tr -d '\000')"
           if [ "$magic" != "SQLite format 3" ]; then
@@ -50,8 +57,14 @@
             continue
           fi
           rel="''${db#"$src"/}"
-          mkdir -p "$dst/$(dirname "$rel")"
-          ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$db" ".backup '$dst/$rel'"
+          leaf="$dst/$(dirname "$rel")"
+          install -d -m 0755 "$leaf"
+          uid="$(stat -c %u "$db")"
+          gid="$(stat -c %g "$db")"
+          chown "$uid:$gid" "$leaf"
+          chmod 0700 "$leaf"
+          ${pkgs.util-linux}/bin/setpriv --reuid="$uid" --regid="$gid" --clear-groups \
+            ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$db" ".backup '$dst/$rel'"
         done
     '';
     backupCleanupCommand = "rm -rf /var/lib/restic-staging/*";
@@ -67,7 +80,7 @@
   };
   systemd.tmpfiles.rules = [
     "d /var/lib/node-exporter/textfile 0755 root root -"
-    "d /var/lib/rancher/k3s/storage 0700 root root -"
+    "d /var/lib/rancher/k3s/storage 0711 root root -"
   ];
   systemd.services.restic-backups-r2.serviceConfig.ExecStartPost = [
     (pkgs.writeShellScript "restic-prom" ''
