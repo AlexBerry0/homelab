@@ -33,7 +33,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: jellyfin
-          image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls63
+          image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls65
           resources:
             requests:
               memory: "512Mi"
