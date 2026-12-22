@@ -42,6 +42,9 @@
       set -euo pipefail
       src=/var/lib/rancher/k3s/storage
       dst=/var/lib/restic-staging
+      orig_mode="$(stat -c %a "$src")"
+      trap 'chmod "$orig_mode" "$src"' EXIT
+      chmod 0711 "$src"
       rm -rf "''${dst:?}"
       install -d -m 0711 "$dst"
       find "$src" \( \
@@ -82,7 +85,7 @@
   };
   systemd.tmpfiles.rules = [
     "d /var/lib/node-exporter/textfile 0755 root root -"
-    "d /var/lib/rancher/k3s/storage 0711 root root -"
+    "d /var/lib/rancher/k3s/storage 0700 root root -"
   ];
   systemd.services.restic-backups-r2.serviceConfig.ExecStartPost = [
     (pkgs.writeShellScript "restic-prom" ''
