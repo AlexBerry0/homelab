@@ -2,7 +2,7 @@
   "title": "Storage Overview (Longhorn & SeaweedFS)",
   "uid": "storage-overview",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "time": {
     "from": "now-6h",
@@ -69,7 +69,7 @@
       },
       "targets": [
         {
-          "expr": "count(longhorn_volume_robustness == 1) or vector(0)",
+          "expr": "sum(longhorn_volume_robustness{state=\"healthy\"}) or vector(0)",
           "refId": "A"
         }
       ]
@@ -121,7 +121,7 @@
       },
       "targets": [
         {
-          "expr": "count(longhorn_volume_robustness > 1) or vector(0)",
+          "expr": "sum(longhorn_volume_robustness{state=~\"degraded|faulted\"}) or vector(0)",
           "refId": "A"
         }
       ]
@@ -173,7 +173,7 @@
       },
       "targets": [
         {
-          "expr": "count(longhorn_volume_robustness == 0) or vector(0)",
+          "expr": "sum(longhorn_volume_robustness{state=\"unknown\"}) or vector(0)",
           "refId": "A"
         }
       ]
@@ -509,12 +509,12 @@
       },
       "targets": [
         {
-          "expr": "SeaweedFS_volumeServer_volumes",
+          "expr": "sum by (node) (SeaweedFS_volumeServer_volumes)",
           "legendFormat": "{{node}} used",
           "refId": "A"
         },
         {
-          "expr": "SeaweedFS_volumeServer_max_volumes",
+          "expr": "max by (node) (SeaweedFS_volumeServer_max_volumes)",
           "legendFormat": "{{node}} max",
           "refId": "B"
         }
@@ -553,7 +553,7 @@
       },
       "targets": [
         {
-          "expr": "SeaweedFS_volumeServer_total_disk_size",
+          "expr": "sum by (node) (SeaweedFS_volumeServer_total_disk_size{type=\"normal\"})",
           "legendFormat": "{{node}}",
           "refId": "A"
         }

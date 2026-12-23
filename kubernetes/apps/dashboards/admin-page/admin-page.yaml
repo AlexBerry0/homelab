@@ -205,11 +205,11 @@ spec:
             - name: HOMEPAGE_VAR_METRIC16_LABEL
               value: "Volumes healthy"
             - name: HOMEPAGE_VAR_METRIC16_QUERY
-              value: "count(longhorn_volume_robustness == 1) or vector(0)"
+              value: "sum(longhorn_volume_robustness{state='healthy'}) or vector(0)"
             - name: HOMEPAGE_VAR_METRIC17_LABEL
               value: "Volumes degraded"
             - name: HOMEPAGE_VAR_METRIC17_QUERY
-              value: "count(longhorn_volume_robustness > 1) or vector(0)"
+              value: "sum(longhorn_volume_robustness{state=~'degraded|faulted'}) or vector(0)"
             - name: HOMEPAGE_VAR_METRIC18_LABEL
               value: "Volume nodes up"
             - name: HOMEPAGE_VAR_METRIC18_QUERY

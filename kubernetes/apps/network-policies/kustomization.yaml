@@ -9,3 +9,4 @@ resources:
   - ./edge.yaml
   - ./adguard.yaml
   - ./games.yaml
+  - ./longhorn.yaml
