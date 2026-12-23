@@ -18,7 +18,7 @@ spec:
             kubernetes.io/hostname: yoga6
           persistentVolume:
             enabled: true
-            storageClassName: local-path
+            storageClassName: longhorn-rwo
             size: 5Gi
           retentionPeriod: 14d
           relabel:

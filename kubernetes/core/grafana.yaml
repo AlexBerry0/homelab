@@ -19,7 +19,7 @@ spec:
           - victoriametrics-logs-datasource
         persistence:
           enabled: true
-          storageClassName: local-path
+          existingClaim: grafana-lh
           size: 2Gi
           annotations:
             argocd.argoproj.io/sync-options: Delete=false

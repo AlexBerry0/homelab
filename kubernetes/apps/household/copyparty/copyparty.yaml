@@ -1,6 +1,38 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: copyparty-data-swfs
+  namespace: household
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: seaweedfs-copyparty
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: copyparty-cfg-lh
+  namespace: household
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: copyparty-data
   namespace: household
   annotations:
@@ -100,10 +132,10 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: copyparty-data
+            claimName: copyparty-data-swfs
         - name: cfg
           persistentVolumeClaim:
-            claimName: copyparty-cfg
+            claimName: copyparty-cfg-lh
         - name: conf
           secret:
             secretName: copyparty-config

@@ -1,6 +1,22 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: homeassistant-config-lh
+  namespace: household
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: homeassistant-config
   namespace: household
   annotations:
@@ -61,7 +77,7 @@ spec:
       volumes:
         - name: homeassistant-config
           persistentVolumeClaim:
-            claimName: homeassistant-config
+            claimName: homeassistant-config-lh
 ---
 apiVersion: v1
 kind: Service

@@ -1,6 +1,38 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: adguard-conf-lh
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: adguard-work-lh
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: adguard-conf
   namespace: adguard
   annotations:
@@ -96,10 +128,10 @@ spec:
       volumes:
         - name: adguard-conf
           persistentVolumeClaim:
-            claimName: adguard-conf
+            claimName: adguard-conf-lh
         - name: adguard-work
           persistentVolumeClaim:
-            claimName: adguard-work
+            claimName: adguard-work-lh
 ---
 apiVersion: v1
 kind: Service

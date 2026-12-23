@@ -4,3 +4,4 @@ resources:
   - ./storageclass.yaml
   - ./pv.yaml
   - ./pvc.yaml
+  - ./pvc-swfs.yaml

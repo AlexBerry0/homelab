@@ -1,6 +1,70 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: qbittorrent-config-lh
+  namespace: media
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prowlarr-data-lh
+  namespace: media
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: radarr-data-lh
+  namespace: media
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sonarr-data-lh
+  namespace: media
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-rwo
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: qbittorrent-config
   namespace: media
   annotations:
@@ -300,16 +364,16 @@ spec:
       volumes:
         - name: qbittorrent-config
           persistentVolumeClaim:
-            claimName: qbittorrent-config
+            claimName: qbittorrent-config-lh
         - name: prowlarr-data
           persistentVolumeClaim:
-            claimName: prowlarr-data
+            claimName: prowlarr-data-lh
         - name: radarr-data
           persistentVolumeClaim:
-            claimName: radarr-data
+            claimName: radarr-data-lh
         - name: sonarr-data
           persistentVolumeClaim:
-            claimName: sonarr-data
+            claimName: sonarr-data-lh
         - name: media-data
           persistentVolumeClaim:
             claimName: media

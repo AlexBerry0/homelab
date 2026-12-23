@@ -20,7 +20,7 @@ spec:
           retentionDiskSpaceUsage: "8"
           persistentVolume:
             enabled: true
-            storageClassName: local-path
+            storageClassName: longhorn-rwo
             size: 10Gi
           resources:
             requests:
