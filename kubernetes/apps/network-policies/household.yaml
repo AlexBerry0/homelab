@@ -68,6 +68,7 @@ spec:
       ports:
         - port: 9000
         - port: 8123
+        - port: 3923
     - from:
         - namespaceSelector:
             matchLabels:

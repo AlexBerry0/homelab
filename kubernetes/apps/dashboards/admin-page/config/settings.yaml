@@ -1,8 +1,5 @@
-# Admin page v3: dense, live data (2026-12-05, after your critique)
-# Reachable only from the lab LAN / Tailscale (decided). Every URL and key is an env var:
-#   HOMEPAGE_VAR_*   non-secret (URLs)        HOMEPAGE_FILE_*  secrets read from files (SOPS)
 title: Homelab
-description: Yoga 6 · k3s · Argo CD
+description: k3s (3 nodes) · Longhorn · SeaweedFS · Argo CD
 theme: dark
 color: slate
 headerStyle: boxedWidgets
@@ -23,15 +20,15 @@ layout:
   Watch & request:
     icon: mdi-play-circle
     style: row
-    columns: 2
+    columns: 3
   Library:
     icon: mdi-bookshelf
     style: row
     columns: 3
-  Downloads:
-    icon: mdi-download-network
+  Downloads & Storage:
+    icon: mdi-database
     style: row
-    columns: 2
+    columns: 4
   Platform:
     icon: mdi-server
     style: row
@@ -40,6 +37,10 @@ layout:
     icon: mdi-home
     style: row
     columns: 3
+  Network & Games:
+    icon: mdi-lan
+    style: row
+    columns: 4
   Upcoming:
     icon: mdi-calendar
     style: row

@@ -48,6 +48,26 @@ spec:
                   - targets: ["10.0.0.13:9633"]
                     labels:
                       node: desktop2
+              - job_name: longhorn
+                static_configs:
+                  - targets: ["longhorn-backend.longhorn-system.svc.cluster.local:9500"]
+              - job_name: seaweedfs-master
+                static_configs:
+                  - targets: ["seaweedfs-master.seaweedfs.svc.cluster.local:9327"]
+              - job_name: seaweedfs-filer
+                static_configs:
+                  - targets: ["seaweedfs-filer.seaweedfs.svc.cluster.local:9327"]
+              - job_name: seaweedfs-volumes
+                static_configs:
+                  - targets: ["seaweedfs-volume-desktop1.seaweedfs.svc.cluster.local:9327"]
+                    labels:
+                      node: desktop1
+                  - targets: ["seaweedfs-volume-desktop2.seaweedfs.svc.cluster.local:9327"]
+                    labels:
+                      node: desktop2
+                  - targets: ["seaweedfs-volume-yoga6.seaweedfs.svc.cluster.local:9327"]
+                    labels:
+                      node: yoga6
           resources:
             requests:
               memory: 256Mi

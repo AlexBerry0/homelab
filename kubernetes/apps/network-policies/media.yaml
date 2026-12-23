@@ -76,6 +76,7 @@ spec:
         - port: 7878
         - port: 8989
         - port: 9696
+        - port: 6246
     - from:
         - namespaceSelector:
             matchLabels:

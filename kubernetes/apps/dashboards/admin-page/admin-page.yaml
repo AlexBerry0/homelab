@@ -150,23 +150,38 @@ spec:
               value: "sum(increase(traefik_service_requests_total{code=~'5..'}[24h])) or vector(0)"
             # Disk space. Filter on job: k3s serves the kubelet's metrics on the
             # API server too, so without it yoga6 is counted twice.
+            - name: HOMEPAGE_VAR_MAINTAINERR_URL
+              value: "https://maintainerr.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_MAINTAINERR_API
+              value: "http://maintainerr.media.svc.cluster.local:6246"
+            - name: HOMEPAGE_VAR_LONGHORN_URL
+              value: "https://longhorn.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_ADGUARD_URL
+              value: "https://adguard.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_ADGUARD_API
+              value: "http://adguardhome.adguard.svc.cluster.local:3000"
+            - name: HOMEPAGE_VAR_COPYPARTY_URL
+              value: "https://photos.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_COPYPARTY_API
+              value: "http://copyparty.household.svc.cluster.local:3923"
+            - name: HOMEPAGE_VAR_FLAT_URL
+              value: "https://flat.home.alex-berry.net"
             - name: HOMEPAGE_VAR_METRIC7_LABEL
               value: "Media HDD free"
             - name: HOMEPAGE_VAR_METRIC7_QUERY
-              value: "sum(kubelet_volume_stats_available_bytes{job='kubernetes-nodes', persistentvolumeclaim='media'})"
+              value: "sum(node_filesystem_avail_bytes{mountpoint='/srv/media'})"
             - name: HOMEPAGE_VAR_METRIC8_LABEL
               value: "Media HDD used"
             - name: HOMEPAGE_VAR_METRIC8_QUERY
-              value: "100 * (1 - sum(kubelet_volume_stats_available_bytes{job='kubernetes-nodes', persistentvolumeclaim='media'}) / sum(kubelet_volume_stats_capacity_bytes{job='kubernetes-nodes', persistentvolumeclaim='media'}))"
+              value: "100 * (1 - sum(node_filesystem_avail_bytes{mountpoint='/srv/media'}) / sum(node_filesystem_size_bytes{mountpoint='/srv/media'}))"
             - name: HOMEPAGE_VAR_METRIC9_LABEL
-              value: "yoga6 SSD free"
+              value: "yoga6 NVMe free"
             - name: HOMEPAGE_VAR_METRIC9_QUERY
-              value: "max(kubelet_volume_stats_available_bytes{job='kubernetes-nodes', instance='yoga6'})"
+              value: "sum(node_filesystem_avail_bytes{instance=~'10.0.0.10:.*', mountpoint='/'})"
             - name: HOMEPAGE_VAR_METRIC10_LABEL
               value: "desktop1 SSD free"
             - name: HOMEPAGE_VAR_METRIC10_QUERY
-              value: "max(kubelet_volume_stats_available_bytes{job='kubernetes-nodes', instance='desktop1', persistentvolumeclaim!='media'})"
-            # Cloudflare tunnel, from cloudflared's metrics (once scraped).
+              value: "sum(node_filesystem_avail_bytes{instance=~'10.0.0.12:.*', mountpoint='/'})"
             - name: HOMEPAGE_VAR_METRIC11_LABEL
               value: "Edge connections"
             - name: HOMEPAGE_VAR_METRIC11_QUERY
@@ -179,6 +194,30 @@ spec:
               value: "Errors (24 h)"
             - name: HOMEPAGE_VAR_METRIC13_QUERY
               value: "sum(increase(cloudflared_tunnel_request_errors[24h]))"
+            - name: HOMEPAGE_VAR_METRIC14_LABEL
+              value: "desktop2 SSD free"
+            - name: HOMEPAGE_VAR_METRIC14_QUERY
+              value: "sum(node_filesystem_avail_bytes{instance=~'10.0.0.13:.*', mountpoint='/'})"
+            - name: HOMEPAGE_VAR_METRIC15_LABEL
+              value: "Gateway free"
+            - name: HOMEPAGE_VAR_METRIC15_QUERY
+              value: "sum(node_filesystem_avail_bytes{instance=~'10.0.0.1:.*', mountpoint='/'})"
+            - name: HOMEPAGE_VAR_METRIC16_LABEL
+              value: "Volumes healthy"
+            - name: HOMEPAGE_VAR_METRIC16_QUERY
+              value: "count(longhorn_volume_robustness == 1) or vector(0)"
+            - name: HOMEPAGE_VAR_METRIC17_LABEL
+              value: "Volumes degraded"
+            - name: HOMEPAGE_VAR_METRIC17_QUERY
+              value: "count(longhorn_volume_robustness > 1) or vector(0)"
+            - name: HOMEPAGE_VAR_METRIC18_LABEL
+              value: "Volume nodes up"
+            - name: HOMEPAGE_VAR_METRIC18_QUERY
+              value: "sum(up{job='seaweedfs-volumes'}) or vector(0)"
+            - name: HOMEPAGE_VAR_METRIC19_LABEL
+              value: "Volumes total"
+            - name: HOMEPAGE_VAR_METRIC19_QUERY
+              value: "sum(SeaweedFS_volumeServer_volumes) or vector(0)"
             - name: HOMEPAGE_FILE_JELLYFIN_KEY
               value: /run/secrets/admin-page/jellyfin-key
             - name: HOMEPAGE_FILE_SEERR_KEY
