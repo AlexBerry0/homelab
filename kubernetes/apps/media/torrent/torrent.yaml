@@ -131,6 +131,7 @@ metadata:
   name: torrent
   namespace: media
 spec:
+  replicas: 1
   strategy:
     type: Recreate
   selector:

@@ -36,6 +36,7 @@ metadata:
   name: homeassistant
   namespace: household
 spec:
+  replicas: 1
   strategy:
     type: Recreate
   selector:
