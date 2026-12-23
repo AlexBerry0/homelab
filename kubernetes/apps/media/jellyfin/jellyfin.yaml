@@ -87,7 +87,7 @@ spec:
             claimName: jellyfin-config-lh
         - name: media-data
           persistentVolumeClaim:
-            claimName: media
+            claimName: media-swfs
 ---
 apiVersion: v1
 kind: Service

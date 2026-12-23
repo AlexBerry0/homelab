@@ -389,7 +389,7 @@ spec:
             claimName: sonarr-data-lh
         - name: media-data
           persistentVolumeClaim:
-            claimName: media
+            claimName: media-swfs
         - name: flaresolverr-tmp
           emptyDir:
             medium: Memory
