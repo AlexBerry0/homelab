@@ -241,7 +241,7 @@
             - template: >-
                 {% set s = states("sensor.dryer_machine_state") %}{% set t = as_timestamp(states("sensor.dryer_completion_time"), none) %}{% if s == "run" %}{{ state_translated("sensor.dryer_job_state") }}{% if t %}, done {{ t | timestamp_custom("%H:%M") }}{% endif %}{% else %}{{ state_translated("sensor.dryer_machine_state") }}{% endif %}
               label: dryer
-            - template: "{{ states.person|selectattr("state","equalto","home")|list|length }} / {{ states.person|list|length }}"
+            - template: "{{ states.person|selectattr('state','equalto','home')|list|length }} / {{ states.person|list|length }}"
               label: people home
     - Mealie:
         icon: mealie.svg
