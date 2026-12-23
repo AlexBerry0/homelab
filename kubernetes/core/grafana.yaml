@@ -13,6 +13,8 @@ spec:
     targetRevision: 15.5.4
     helm:
       valuesObject:
+        deploymentStrategy:
+          type: Recreate
         admin:
           existingSecret: grafana-admin
         plugins:
