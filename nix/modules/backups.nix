@@ -38,40 +38,45 @@
       "/var/lib/rancher/k3s/storage/*_games_minecraft-data"
       "/var/lib/rancher/k3s/storage/*_household_copyparty-cfg/hists"
     ];
-    backupPrepareCommand = ''
-      set -euo pipefail
-      src=/var/lib/rancher/k3s/storage
-      dst=/var/lib/restic-staging
-      orig_mode="$(stat -c %a "$src")"
-      trap 'chmod "$orig_mode" "$src"' EXIT
-      chmod 0711 "$src"
-      rm -rf "''${dst:?}"
-      install -d -m 0711 "$dst"
-      find "$src" \( \
-        -path "$src/*_monitoring_server-volume-victoriametrics-*" -o \
-        -path "$src/*_monitoring_server-volume-victoria-logs-*" -o \
-        -path "$src/*_media_jellyfin-config/cache" -o \
-        -path "$src/*_media_jellyfin-config/data/metadata" -o \
-        -path "$src/*_games_minecraft-data" -o \
-        -path "$src/*_household_copyparty-cfg/hists" \
-      \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
-        while IFS= read -r -d "" db; do
-          magic="$(LC_ALL=C head -c 15 "$db" | tr -d '\000')"
-          if [ "$magic" != "SQLite format 3" ]; then
-            echo "restic-prepare: skipping non-SQLite file $db"
-            continue
-          fi
-          rel="''${db#"$src"/}"
-          leaf="$dst/$(dirname "$rel")"
-          install -d -m 0755 "$leaf"
-          uid="$(stat -c %u "$db")"
-          gid="$(stat -c %g "$db")"
-          chown "$uid:$gid" "$leaf"
-          chmod 0700 "$leaf"
-          ${pkgs.util-linux}/bin/setpriv --reuid="$uid" --regid="$gid" --clear-groups \
-            ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$db" ".backup '$dst/$rel'"
-        done
-    '';
+    backupPrepareCommand =
+      ''
+        set -euo pipefail
+        src=/var/lib/rancher/k3s/storage
+        dst=/var/lib/restic-staging
+        orig_mode="$(stat -c %a "$src")"
+        trap 'chmod "$orig_mode" "$src"' EXIT
+        chmod 0711 "$src"
+        rm -rf "''${dst:?}"
+        install -d -m 0711 "$dst"
+        find "$src" \( \
+          -path "$src/*_monitoring_server-volume-victoriametrics-*" -o \
+          -path "$src/*_monitoring_server-volume-victoria-logs-*" -o \
+          -path "$src/*_media_jellyfin-config/cache" -o \
+          -path "$src/*_media_jellyfin-config/data/metadata" -o \
+          -path "$src/*_games_minecraft-data" -o \
+          -path "$src/*_household_copyparty-cfg/hists" \
+        \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0 |
+          while IFS= read -r -d "" db; do
+            magic="$(LC_ALL=C head -c 15 "$db" | tr -d '\000')"
+            if [ "$magic" != "SQLite format 3" ]; then
+              echo "restic-prepare: skipping non-SQLite file $db"
+              continue
+            fi
+            rel="''${db#"$src"/}"
+            leaf="$dst/$(dirname "$rel")"
+            install -d -m 0755 "$leaf"
+            uid="$(stat -c %u "$db")"
+            gid="$(stat -c %g "$db")"
+            chown "$uid:$gid" "$leaf"
+            chmod 0700 "$leaf"
+            ${pkgs.util-linux}/bin/setpriv --reuid="$uid" --regid="$gid" --clear-groups \
+              ${pkgs.sqlite}/bin/sqlite3 -cmd ".timeout 30000" "$db" ".backup '$dst/$rel'"
+          done
+      ''
+      + lib.optionalString (config.services.k3s.role == "server") ''
+        ${config.services.k3s.package}/bin/k3s kubectl -n seaweedfs exec seaweedfs-master-0 -- sh -c 'rm -f /tmp/filer.meta && echo "fs.meta.save -o /tmp/filer.meta /" | weed shell -master=127.0.0.1:9333 -filer=seaweedfs-filer-client:8888 1>&2 && cat /tmp/filer.meta && rm -f /tmp/filer.meta' > /var/lib/restic-staging/seaweedfs-filer.meta
+        test -s /var/lib/restic-staging/seaweedfs-filer.meta
+      '';
     backupCleanupCommand = "rm -rf /var/lib/restic-staging/*";
     timerConfig = {
       OnCalendar = "03:30";

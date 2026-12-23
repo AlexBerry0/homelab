@@ -3,6 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: qbittorrent-config-lh
   namespace: media
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/daily-r2: enabled
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:
@@ -19,6 +22,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: prowlarr-data-lh
   namespace: media
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/daily-r2: enabled
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:
@@ -35,6 +41,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: radarr-data-lh
   namespace: media
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/daily-r2: enabled
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:
@@ -51,6 +60,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: sonarr-data-lh
   namespace: media
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/daily-r2: enabled
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:

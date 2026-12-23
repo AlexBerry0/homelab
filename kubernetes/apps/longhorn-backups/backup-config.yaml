@@ -1,0 +1,22 @@
+apiVersion: longhorn.io/v1beta2
+kind: BackupTarget
+metadata:
+  name: default
+  namespace: longhorn-system
+spec:
+  backupTargetURL: s3://homelab-longhorn@auto/
+  credentialSecret: longhorn-r2-secret
+  pollInterval: 5m0s
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: daily-r2-backup
+  namespace: longhorn-system
+spec:
+  cron: "0 4 * * *"
+  task: backup
+  groups:
+    - daily-r2
+  retain: 7
+  concurrency: 2

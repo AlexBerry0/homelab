@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn-backups
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/AlexBerry0/homelab.git"
+    targetRevision: main
+    path: kubernetes/apps/longhorn-backups
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: longhorn-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

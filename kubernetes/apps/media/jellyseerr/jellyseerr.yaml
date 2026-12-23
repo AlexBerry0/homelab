@@ -3,6 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: jellyseerr-config-lh
   namespace: media
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/daily-r2: enabled
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:
