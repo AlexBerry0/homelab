@@ -17,22 +17,6 @@ spec:
     requests:
       storage: 5Gi
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: homeassistant-config
-  namespace: household
-  annotations:
-    argocd.argoproj.io/sync-options: Delete=false
-spec:
-  resources:
-    requests:
-      storage: 5Gi
-  storageClassName: local-path
-  volumeMode: Filesystem
-  accessModes:
-    - ReadWriteOnce
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:

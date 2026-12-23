@@ -17,22 +17,6 @@ spec:
     requests:
       storage: 2Gi
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: jellyseerr-config
-  namespace: media
-  annotations:
-    argocd.argoproj.io/sync-options: Delete=false
-spec:
-  resources:
-    requests:
-      storage: 2Gi
-  volumeMode: Filesystem
-  storageClassName: local-path
-  accessModes:
-    - ReadWriteOnce
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:

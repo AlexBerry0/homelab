@@ -17,22 +17,6 @@ spec:
     requests:
       storage: 2Gi
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: mealie-data
-  namespace: household
-  annotations:
-    argocd.argoproj.io/sync-options: Delete=false
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path
-  resources:
-    requests:
-      storage: 2Gi
-
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
