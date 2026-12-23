@@ -30,6 +30,13 @@ spec:
           guaranteedInstanceManagerCPU: '{"v1":"12","v2":"12"}'
           disableRevisionCounter: '{"v1":"true"}'
           v2DataEngine: false
+        ingress:
+          enabled: true
+          ingressClassName: traefik
+          host: longhorn.home.alex-berry.net
+          tls: true
+          annotations:
+            traefik.ingress.kubernetes.io/router.entrypoints: websecure
   destination:
     server: "https://kubernetes.default.svc"
     namespace: longhorn-system

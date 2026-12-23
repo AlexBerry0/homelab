@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: seaweedfs-csi
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://seaweedfs.github.io/seaweedfs-csi-driver/helm"
+    chart: seaweedfs-csi-driver
+    targetRevision: 0.2.51
+    helm:
+      valuesObject:
+        seaweedfsFiler: "seaweedfs-filer-client.seaweedfs.svc.cluster.local:8888"
+        storageClassName: seaweedfs-unused
+        storageClassVolumeBindingMode: Immediate
+        isDefaultStorageClass: false
+        storageClassParameters:
+          replication: "000"
+        fsGroupPolicy: File
+        mountExtraArgs:
+          - -memoryLimitMB=512
+          - -readerCacheSizeMB=128
+        mountService:
+          updateStrategy:
+            type: OnDelete
+        node:
+          kubeletPluginsDir: /var/lib/kubelet/plugins
+          mountStateDir: /csi/mount-state
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: seaweedfs
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

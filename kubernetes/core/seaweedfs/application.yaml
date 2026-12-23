@@ -1,0 +1,96 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: seaweedfs
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: "https://seaweedfs.github.io/seaweedfs/helm"
+    chart: seaweedfs
+    targetRevision: 4.59.0
+    helm:
+      valuesObject:
+        global:
+          enableReplication: false
+        master:
+          enabled: true
+          replicas: 1
+          volumeSizeLimitMB: 10000
+          defaultReplication: "000"
+          nodeSelector: |
+            kubernetes.io/hostname: yoga6
+          data:
+            type: hostPath
+            hostPathPrefix: /var/lib/seaweedfs
+          logs:
+            type: emptyDir
+        filer:
+          enabled: true
+          replicas: 1
+          defaultReplicaPlacement: "000"
+          dataCenter: home
+          rack: homelab
+          nodeSelector: |
+            kubernetes.io/hostname: yoga6
+          data:
+            type: hostPath
+            hostPathPrefix: /var/lib/seaweedfs
+          logs:
+            type: emptyDir
+        volume:
+          enabled: false
+          resizeHook:
+            enabled: false
+        volumes:
+          desktop1:
+            replicas: 1
+            dataCenter: home
+            rack: homelab
+            minFreeSpacePercent: 5
+            nodeSelector: |
+              kubernetes.io/hostname: desktop1
+            dataDirs:
+              - name: data1
+                type: hostPath
+                hostPathPrefix: /srv/media/seaweedfs
+                maxVolumes: 85
+            logs:
+              type: emptyDir
+          yoga6:
+            replicas: 1
+            dataCenter: home
+            rack: homelab
+            minFreeSpacePercent: 35
+            nodeSelector: |
+              kubernetes.io/hostname: yoga6
+            dataDirs:
+              - name: data1
+                type: hostPath
+                hostPathPrefix: /var/lib/seaweedfs
+                maxVolumes: 20
+            logs:
+              type: emptyDir
+          desktop2:
+            replicas: 1
+            dataCenter: home
+            rack: homelab
+            minFreeSpacePercent: 35
+            nodeSelector: |
+              kubernetes.io/hostname: desktop2
+            dataDirs:
+              - name: data1
+                type: hostPath
+                hostPathPrefix: /var/lib/seaweedfs
+                maxVolumes: 10
+            logs:
+              type: emptyDir
+        s3:
+          enabled: false
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: seaweedfs
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
