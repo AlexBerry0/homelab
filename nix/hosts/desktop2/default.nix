@@ -7,6 +7,7 @@
     ../../modules/k3s-agent.nix
     ../../modules/break-glass.nix
     ../../modules/backups.nix
+    ../../modules/longhorn.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -45,11 +46,9 @@
     matchConfig.MACAddress = "ec:b1:d7:58:28:51";
     linkConfig = {
       Name = "lan0";
-      WakeOnLan = "magic";
     };
   };
 
-  services.k3s.extraFlags = ["--node-taint=homelab/wol=true:NoSchedule"];
   services.k3s.nodeIP = "10.0.0.13";
   systemd.network.networks."40-lan0".networkConfig.IgnoreCarrierLoss = true;
   system.stateVersion = "26.11";

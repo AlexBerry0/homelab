@@ -24,11 +24,6 @@ spec:
           - name: varlog
             mountPath: /var/log
             readOnly: true
-        tolerations:
-          - key: homelab/wol
-            operator: Equal
-            value: "true"
-            effect: NoSchedule
         resources:
           requests:
             cpu: 10m

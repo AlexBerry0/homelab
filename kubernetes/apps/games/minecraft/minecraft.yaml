@@ -32,13 +32,31 @@ spec:
         app: minecraft
     spec:
       automountServiceAccountToken: false
-      nodeSelector:
-        kubernetes.io/hostname: desktop2
-      tolerations:
-        - key: homelab/wol
-          operator: Equal
-          value: "true"
-          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - desktop2
+                      - yoga6
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - desktop2
+            - weight: 50
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - yoga6
       containers:
         - name: minecraft
           image: itzg/minecraft-server:2026.12.1-java25

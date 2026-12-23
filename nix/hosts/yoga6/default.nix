@@ -7,6 +7,7 @@
     ../../modules/k3s-server.nix
     ../../modules/break-glass.nix
     ../../modules/backups.nix
+    ../../modules/longhorn.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
