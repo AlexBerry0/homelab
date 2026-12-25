@@ -55,6 +55,10 @@ spec:
                 type: hostPath
                 hostPathPrefix: /srv/media/seaweedfs
                 maxVolumes: 85
+              - name: data2
+                type: hostPath
+                hostPathPrefix: /srv/media2/seaweedfs
+                maxVolumes: 90
             logs:
               type: emptyDir
           yoga6:

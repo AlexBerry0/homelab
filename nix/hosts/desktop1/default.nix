@@ -52,5 +52,13 @@
   # The linuxserver containers run as UID/GID 1000, and the new filesystem's root is root:root
   systemd.tmpfiles.rules = ["d /srv/media 0775 1000 1000 -"];
   systemd.network.networks."40-lan0".networkConfig.IgnoreCarrierLoss = true;
+  fileSystems."/srv/media2" = {
+    device = "/dev/disk/by-id/ata-TOSHIBA_MQ04UBF100_911AT0XLT-part1";
+    fsType = "ext4";
+    options = ["noatime" "nofail" "x-systemd.device-timeout=30s"];
+  };
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0480", ATTR{idProduct}=="b301", TEST=="power/control", ATTR{power/control}="on"
+  '';
   system.stateVersion = "26.05";
 }
