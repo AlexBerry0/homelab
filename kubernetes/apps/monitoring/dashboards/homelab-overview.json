@@ -2,7 +2,7 @@
   "title": "Homelab Overview",
   "uid": "homelab-overview",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "30s",
   "time": {
     "from": "now-6h",
@@ -171,7 +171,7 @@
               },
               {
                 "color": "green",
-                "value": 4
+                "value": 8
               }
             ]
           },
@@ -195,7 +195,8 @@
           "expr": "sum(cloudflared_tunnel_ha_connections)",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "2 cloudflared replicas x 4 HA connections = 8 healthy."
     },
     {
       "id": 4,
@@ -404,7 +405,7 @@
       },
       "targets": [
         {
-          "expr": "100 - (avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+          "expr": "100 - (avg by (node) (rate(node_cpu_seconds_total{node=~\"$node\",mode=\"idle\"}[5m])) * 100)",
           "legendFormat": "{{node}}",
           "refId": "A"
         }
@@ -461,7 +462,7 @@
       },
       "targets": [
         {
-          "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{node=~\"$node\"} / node_memory_MemTotal_bytes{node=~\"$node\"})",
           "legendFormat": "{{node}}",
           "refId": "A"
         }
@@ -499,12 +500,12 @@
       },
       "targets": [
         {
-          "expr": "rate(node_network_receive_bytes_total{device=~\"lan0|wan0\"}[5m]) * 8",
+          "expr": "rate(node_network_receive_bytes_total{node=~\"$node\",device=~\"lan0|wan0\"}[5m]) * 8",
           "legendFormat": "{{node}} {{device}} rx",
           "refId": "A"
         },
         {
-          "expr": "-rate(node_network_transmit_bytes_total{device=~\"lan0|wan0\"}[5m]) * 8",
+          "expr": "-rate(node_network_transmit_bytes_total{node=~\"$node\",device=~\"lan0|wan0\"}[5m]) * 8",
           "legendFormat": "{{node}} {{device}} tx",
           "refId": "B"
         }
@@ -544,7 +545,7 @@
       },
       "targets": [
         {
-          "expr": "rate(node_disk_io_time_seconds_total{device!~\"loop.*|zram.*\"}[5m]) * 100",
+          "expr": "rate(node_disk_io_time_seconds_total{node=~\"$node\",device!~\"loop.*|zram.*\"}[5m]) * 100",
           "legendFormat": "{{node}} {{device}}",
           "refId": "A"
         }
@@ -614,7 +615,7 @@
       },
       "targets": [
         {
-          "expr": "100 * node_filesystem_avail_bytes{fstype=~\"ext4|vfat\",mountpoint!=\"/nix/store\"} / node_filesystem_size_bytes{fstype=~\"ext4|vfat\",mountpoint!=\"/nix/store\"}",
+          "expr": "100 * node_filesystem_avail_bytes{node=~\"$node\",fstype=~\"ext4|vfat\",mountpoint!=\"/nix/store\"} / node_filesystem_size_bytes{node=~\"$node\",fstype=~\"ext4|vfat\",mountpoint!=\"/nix/store\"}",
           "legendFormat": "{{node}}:{{mountpoint}}",
           "refId": "A"
         }
@@ -653,7 +654,7 @@
       },
       "targets": [
         {
-          "expr": "node_filesystem_avail_bytes{fstype=\"ext4\",mountpoint!=\"/nix/store\"}",
+          "expr": "node_filesystem_avail_bytes{node=~\"$node\",fstype=\"ext4\",mountpoint!=\"/nix/store\"}",
           "legendFormat": "{{node}}:{{mountpoint}}",
           "refId": "A"
         }
@@ -662,7 +663,7 @@
     {
       "id": 13,
       "type": "timeseries",
-      "title": "Hours Since Last Restic Backup",
+      "title": "Restic Age (etcd / token / filer meta)",
       "gridPos": {
         "x": 12,
         "y": 15,
@@ -709,11 +710,12 @@
       },
       "targets": [
         {
-          "expr": "(time() - restic_last_success_timestamp_seconds) / 3600",
+          "expr": "(time() - restic_last_success_timestamp_seconds{node=~\"$node\"}) / 3600",
           "legendFormat": "{{node}}",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Host restic backups only. App PVCs live on Longhorn \u2014 see Backups & DR."
     },
     {
       "id": 14,
@@ -731,7 +733,24 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "celsius"
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 65
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -747,11 +766,12 @@
       },
       "targets": [
         {
-          "expr": "smartctl_device_temperature{temperature_type=\"current\"}",
+          "expr": "smartctl_device_temperature{node=~\"$node\",temperature_type=\"current\"}",
           "legendFormat": "{{node}} {{device}}",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Watch HDDs > 50 C and NVMe/SSDs > 65-70 C."
     },
     {
       "id": 103,
@@ -893,7 +913,7 @@
     {
       "id": 18,
       "type": "timeseries",
-      "title": "Traefik 4xx / 5xx Errors/min",
+      "title": "Traefik 4xx/5xx by Entrypoint & Code",
       "gridPos": {
         "x": 18,
         "y": 24,
@@ -923,11 +943,12 @@
       },
       "targets": [
         {
-          "expr": "sum by (code) (rate(traefik_service_requests_total{code=~\"[45]..\"}[5m])) * 60",
-          "legendFormat": "{{code}}",
+          "expr": "sum by (entrypoint, code) (rate(traefik_entrypoint_requests_total{code=~\"[45]..\"}[5m])) * 60",
+          "legendFormat": "{{entrypoint}} {{code}}",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Uses entrypoint metrics so router-level 404s (e.g. flat probes) are visible."
     },
     {
       "id": 104,
@@ -963,10 +984,56 @@
       },
       "targets": [
         {
-          "expr": "error | limit 100",
+          "expr": "error NOT \"no error\" NOT \"error=nil\" NOT \"errors: 0\" | sort by (_time) desc | limit 100",
           "refId": "A"
         }
       ]
     }
-  ]
+  ],
+  "tags": [
+    "homelab",
+    "overview"
+  ],
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Homelab Dashboards",
+      "tags": [
+        "homelab"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "node",
+        "label": "Node",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "VictoriaMetrics"
+        },
+        "query": {
+          "query": "label_values(node_cpu_seconds_total, node)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  }
 }

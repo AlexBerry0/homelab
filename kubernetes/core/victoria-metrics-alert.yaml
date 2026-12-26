@@ -153,6 +153,90 @@ spec:
                         severity: critical
                       annotations:
                         summary: "No successful backup from {{ $labels.node }} in over 36 h"
+                    - alert: LonghornVolumeDegraded
+                      expr: longhorn_volume_robustness{state="degraded"} == 1
+                      for: 10m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is degraded"
+                    - alert: LonghornVolumeFaulted
+                      expr: longhorn_volume_robustness{state="faulted"} == 1
+                      for: 2m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is faulted"
+                    - alert: LonghornVolumeReadOnly
+                      expr: longhorn_volume_file_system_read_only == 1
+                      for: 2m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} mounted read-only"
+                    - alert: LonghornBackupFailed
+                      expr: longhorn_backup_state == 4
+                      for: 5m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Longhorn backup {{ $labels.backup }} for {{ $labels.volume }} failed"
+                    - alert: LonghornBackupStale
+                      expr: ((time() - longhorn_volume_last_backup_at) > 90000) and (longhorn_volume_last_backup_at > 0)
+                      for: 15m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "Longhorn backup for {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is over 25 h old"
+                    - alert: LonghornNodeSpaceLow
+                      expr: ((longhorn_node_storage_capacity_bytes - longhorn_node_storage_reservation_bytes - longhorn_node_storage_usage_bytes) / (longhorn_node_storage_capacity_bytes - longhorn_node_storage_reservation_bytes) < 0.15) and (longhorn_node_storage_capacity_bytes > longhorn_node_storage_reservation_bytes)
+                      for: 15m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "Longhorn allocatable space on {{ $labels.node }} is under 15%"
+                    - alert: SeaweedFSTargetDown
+                      expr: up{job=~"seaweedfs.*"} == 0
+                      for: 5m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "SeaweedFS target {{ $labels.job }} ({{ $labels.instance }}) is down"
+                    - alert: SeaweedFSFilerMetaStale
+                      expr: time() - seaweedfs_filer_meta_last_success_timestamp_seconds > 36*3600
+                      for: 15m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "SeaweedFS filer metadata backup is over 36 h old"
+                    - alert: EtcdSnapshotStale
+                      expr: time() - etcd_last_snapshot_timestamp_seconds > 24*3600
+                      for: 15m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Newest etcd snapshot on yoga6 is over 24 h old"
+                    - alert: SATAReallocatedSectors
+                      expr: smartctl_device_attribute{attribute_name="Reallocated_Sector_Ct",attribute_value_type="raw"} > 0
+                      for: 5m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "SATA reallocated sectors > 0 on {{ $labels.node }} {{ $labels.device }}"
+                    - alert: SATAPendingSectors
+                      expr: smartctl_device_attribute{attribute_name=~"Current_Pending_Sector|Offline_Uncorrectable",attribute_value_type="raw"} > 0
+                      for: 5m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "SATA pending/uncorrectable sectors > 0 on {{ $labels.node }} {{ $labels.device }}"
+                    - alert: NetworkDropsHigh
+                      expr: rate(node_network_transmit_drop_total{device=~"lan0|wan0"}[5m]) > 1
+                      for: 10m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "Sustained TX drops on {{ $labels.node }} {{ $labels.device }}"
                     - alert: DiskAlmostFull
                       expr: node_filesystem_avail_bytes{fstype=~"ext4|vfat", mountpoint!="/nix/store"} / node_filesystem_size_bytes{fstype=~"ext4|vfat", mountpoint!="/nix/store"} < 0.10
                       for: 15m

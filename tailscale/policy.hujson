@@ -1,9 +1,4 @@
 {
-  "tagOwners": {
-    "tag:mc-relay": [
-      "autogroup:admin"
-    ]
-  },
   "grants": [
     {
       "src": [
@@ -25,19 +20,6 @@
       ],
       "ip": [
         "*"
-      ]
-    },
-    {
-      "src": [
-        "tag:mc-relay"
-      ],
-      "dst": [
-        "10.0.0.10"
-      ],
-      "ip": [
-        "tcp:25565",
-        "udp:19132",
-        "tcp:19132"
       ]
     }
   ],

@@ -74,8 +74,17 @@
           done
       ''
       + lib.optionalString (config.services.k3s.role == "server") ''
-        ${config.services.k3s.package}/bin/k3s kubectl -n seaweedfs exec seaweedfs-master-0 -- sh -c 'rm -f /tmp/filer.meta && echo "fs.meta.save -o /tmp/filer.meta /" | weed shell -master=127.0.0.1:9333 -filer=seaweedfs-filer-client:8888 1>&2 && cat /tmp/filer.meta && rm -f /tmp/filer.meta' > /var/lib/restic-staging/seaweedfs-filer.meta
-        test -s /var/lib/restic-staging/seaweedfs-filer.meta
+        # Decoupled from `set -e` so a transient SeaweedFS blip does not abort etcd/k3s-token backups.
+        if ${config.services.k3s.package}/bin/k3s kubectl -n seaweedfs exec seaweedfs-master-0 -- sh -c 'rm -f /tmp/filer.meta && echo "fs.meta.save -o /tmp/filer.meta /" | weed shell -master=127.0.0.1:9333 -filer=seaweedfs-filer-client:8888 1>&2 && cat /tmp/filer.meta && rm -f /tmp/filer.meta' > /var/lib/restic-staging/seaweedfs-filer.meta.tmp \
+          && test -s /var/lib/restic-staging/seaweedfs-filer.meta.tmp; then
+          mv /var/lib/restic-staging/seaweedfs-filer.meta.tmp /var/lib/restic-staging/seaweedfs-filer.meta
+          meta_size="$(${pkgs.coreutils}/bin/stat -c %s /var/lib/restic-staging/seaweedfs-filer.meta)"
+          printf 'seaweedfs_filer_meta_last_success_timestamp_seconds %s\nseaweedfs_filer_meta_size_bytes %s\n' "$(${pkgs.coreutils}/bin/date +%s)" "$meta_size" > /var/lib/node-exporter/textfile/seaweedfs-meta.prom.tmp
+          mv /var/lib/node-exporter/textfile/seaweedfs-meta.prom.tmp /var/lib/node-exporter/textfile/seaweedfs-meta.prom
+        else
+          echo "restic-prepare: WARNING: seaweedfs filer metadata export failed; continuing with etcd/token backup" >&2
+          rm -f /var/lib/restic-staging/seaweedfs-filer.meta.tmp
+        fi
       '';
     backupCleanupCommand = "rm -rf /var/lib/restic-staging/*";
     timerConfig = {
@@ -93,11 +102,22 @@
     "d /var/lib/rancher/k3s/storage 0700 root root -"
   ];
   systemd.services.restic-backups-r2.serviceConfig.ExecStartPost = [
-    (pkgs.writeShellScript "restic-prom" ''
-      set -eu
-      d=/var/lib/node-exporter/textfile
-      printf 'restic_last_success_timestamp_seconds{repo="r2"} %s\n' "$(date +%s)" > "$d/restic.prom.tmp"
-      mv "$d/restic.prom.tmp" "$d/restic.prom"
-    '')
+    (pkgs.writeShellScript "restic-prom" (''
+        set -eu
+        d=/var/lib/node-exporter/textfile
+        printf 'restic_last_success_timestamp_seconds{repo="r2"} %s\n' "$(${pkgs.coreutils}/bin/date +%s)" > "$d/restic.prom.tmp"
+        mv "$d/restic.prom.tmp" "$d/restic.prom"
+      ''
+      + lib.optionalString (config.services.k3s.role == "server") ''
+        snap_dir=/var/lib/rancher/k3s/server/db/snapshots
+        if [ -d "$snap_dir" ]; then
+          newest="$(${pkgs.findutils}/bin/find "$snap_dir" -maxdepth 1 -type f -printf '%T@\n' | ${pkgs.coreutils}/bin/sort -n | ${pkgs.coreutils}/bin/tail -n1 | ${pkgs.coreutils}/bin/cut -d. -f1)"
+          if [ -n "$newest" ]; then
+            snap_count="$(${pkgs.findutils}/bin/find "$snap_dir" -maxdepth 1 -type f | ${pkgs.coreutils}/bin/wc -l)"
+            printf 'etcd_last_snapshot_timestamp_seconds %s\netcd_snapshot_count %s\n' "$newest" "$snap_count" > "$d/etcd.prom.tmp"
+            mv "$d/etcd.prom.tmp" "$d/etcd.prom"
+          fi
+        fi
+      ''))
   ];
 }

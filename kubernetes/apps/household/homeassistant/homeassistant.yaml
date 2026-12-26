@@ -37,6 +37,9 @@ spec:
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/hostname: yoga6
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: homeassistant
           image: ghcr.io/home-assistant/home-assistant:2026.12.3

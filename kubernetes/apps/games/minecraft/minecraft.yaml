@@ -32,6 +32,10 @@ spec:
         app: minecraft
     spec:
       automountServiceAccountToken: false
+      tolerations:
+        - key: homelab/wol
+          operator: Exists
+          effect: NoSchedule
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

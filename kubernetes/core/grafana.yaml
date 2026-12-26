@@ -18,7 +18,7 @@ spec:
         admin:
           existingSecret: grafana-admin
         plugins:
-          - victoriametrics-logs-datasource
+          - victoriametrics-logs-datasource@0.36.1
         persistence:
           enabled: true
           existingClaim: grafana-lh
@@ -39,7 +39,7 @@ spec:
             labelValue: "1"
             searchNamespace: monitoring
             provider:
-              disableDelete: true
+              disableDelete: false
               foldersFromFilesStructure: false
         datasources:
           datasources.yaml:

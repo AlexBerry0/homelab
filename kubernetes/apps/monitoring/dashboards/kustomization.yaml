@@ -17,3 +17,31 @@ configMapGenerator:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
+  - name: backups-and-dr-dashboard
+    files:
+      - backups-and-dr.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: network-and-edge-dashboard
+    files:
+      - network-and-edge.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: workloads-and-games-dashboard
+    files:
+      - workloads-and-games.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: logs-overview-dashboard
+    files:
+      - logs-overview.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"

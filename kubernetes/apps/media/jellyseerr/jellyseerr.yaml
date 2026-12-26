@@ -37,6 +37,9 @@ spec:
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/hostname: yoga6
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: jellyseerr
           image: ghcr.io/seerr-team/seerr:v3.5.2

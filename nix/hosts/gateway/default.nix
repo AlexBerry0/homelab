@@ -104,6 +104,9 @@
     enable = true;
     port = 9100;
     enabledCollectors = ["systemd"];
+    extraFlags = [
+      "--collector.systemd.unit-include=(dnsmasq|tailscaled|sshd|systemd-networkd|smartd|prometheus-smartctl-exporter|prometheus-node-exporter)\\.service"
+    ];
     openFirewall = false;
   };
   services.tailscale = {

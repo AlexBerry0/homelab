@@ -48,7 +48,7 @@
   };
 
   services.k3s.nodeIP = "10.0.0.12";
-  systemd.services.k3s.unitConfig.RequiresMountsFor = "/srv/media";
+  systemd.services.k3s.unitConfig.RequiresMountsFor = "/srv/media /srv/media2";
   # The linuxserver containers run as UID/GID 1000, and the new filesystem's root is root:root
   systemd.tmpfiles.rules = ["d /srv/media 0775 1000 1000 -"];
   systemd.network.networks."40-lan0".networkConfig.IgnoreCarrierLoss = true;

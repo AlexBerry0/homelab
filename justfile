@@ -43,8 +43,8 @@ check-secrets:
       status="$(sops filestatus "$f" | yq -p json -r '.encrypted')"; \
       if [ "$status" != "true" ]; then echo "NOT ENCRYPTED: $f"; exit 1; fi; \
     done
-    bad="$(find kubernetes -type f \( -name '*.yaml' -o -name '*.yml' \) ! -name '*.enc.yaml' -exec grep -l '^kind: Secret$' {} + || true)"; if [ -n "$bad" ]; then echo "PLAINTEXT SECRET MANIFESTS: $bad"; exit 1; fi
+    bad="$(find kubernetes -type f \( -name '*.yaml' -o -name '*.yml' \) ! -name '*.enc.yaml' -print0 | sort -z | xargs -0 yq eval-all -r 'select(.kind == "Secret") | filename' | sort -u || true)"; if [ -n "$bad" ]; then echo "PLAINTEXT SECRET MANIFESTS: $bad"; exit 1; fi
     gitleaks detect --no-banner --redact --source . --config .gitleaks.toml
 
 check-renovate:
-    nix shell nixpkgs#renovate -c renovate-config-validator renovate.json5
+    nix shell --inputs-from . nixpkgs#renovate -c renovate-config-validator renovate.json5

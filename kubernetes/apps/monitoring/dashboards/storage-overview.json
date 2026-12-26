@@ -1,8 +1,24 @@
 {
   "title": "Storage Overview (Longhorn & SeaweedFS)",
   "uid": "storage-overview",
+  "tags": [
+    "homelab",
+    "storage"
+  ],
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Homelab Dashboards",
+      "tags": [
+        "homelab"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "30s",
   "time": {
     "from": "now-6h",
@@ -39,6 +55,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -51,8 +68,7 @@
                 "value": 1
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -91,6 +107,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -103,8 +120,7 @@
                 "value": 1
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -143,6 +159,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -155,8 +172,7 @@
                 "value": 1
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -195,6 +211,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -211,8 +228,7 @@
                 "value": 5
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -237,7 +253,7 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "Media HDD Free",
+      "title": "Media HDD1 Free (/srv/media)",
       "gridPos": {
         "x": 16,
         "y": 1,
@@ -251,6 +267,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
+          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -290,13 +307,240 @@
       ]
     },
     {
-      "id": 6,
+      "id": 14,
       "type": "stat",
-      "title": "SeaweedFS Total Volumes",
+      "title": "Media HDD2 Free (/srv/media2)",
       "gridPos": {
         "x": 20,
         "y": 1,
         "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 100000000000
+              },
+              {
+                "color": "green",
+                "value": 200000000000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "expr": "sum(node_filesystem_avail_bytes{mountpoint=\"/srv/media2\"})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "type": "row",
+      "title": "Longhorn Backups & Safety",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Longhorn Failed Backups",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "expr": "count(longhorn_backup_state == 4) or vector(0)",
+          "refId": "A"
+        }
+      ],
+      "description": "longhorn_backup_state enum: 4 = Error."
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Unencrypted Volumes",
+      "gridPos": {
+        "x": 6,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "expr": "count(longhorn_volume_encrypted == 0) or vector(0)",
+          "refId": "A"
+        }
+      ],
+      "description": "Tracks Longhorn volume/R2 backup encryption status."
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Read-Only Volumes",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      },
+      "targets": [
+        {
+          "expr": "count(longhorn_volume_file_system_read_only == 1) or vector(0)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "SeaweedFS Total Volumes",
+      "gridPos": {
+        "x": 18,
+        "y": 6,
+        "w": 6,
         "h": 4
       },
       "datasource": {
@@ -329,12 +573,114 @@
       ]
     },
     {
+      "id": 18,
+      "type": "table",
+      "title": "Longhorn Backup Age by PVC (h)",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 25
+              },
+              {
+                "color": "red",
+                "value": 36
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "((time() - longhorn_volume_last_backup_at) / 3600) and (longhorn_volume_last_backup_at > 0)",
+          "refId": "A",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "description": "Excludes volumes with last_backup_at == 0 (e.g. Minecraft)."
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Longhorn Volume Throughput (B/s)",
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": null
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "longhorn_volume_read_throughput",
+          "legendFormat": "{{pvc}} read",
+          "refId": "A"
+        },
+        {
+          "expr": "-longhorn_volume_write_throughput",
+          "legendFormat": "{{pvc}} write",
+          "refId": "B"
+        }
+      ]
+    },
+    {
       "id": 201,
       "type": "row",
       "title": "Longhorn V1",
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 18,
         "w": 24,
         "h": 1
       },
@@ -347,7 +693,7 @@
       "title": "Longhorn Node Storage Used",
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 19,
         "w": 8,
         "h": 8
       },
@@ -386,7 +732,7 @@
       "title": "Longhorn Node Storage Capacity",
       "gridPos": {
         "x": 8,
-        "y": 6,
+        "y": 19,
         "w": 8,
         "h": 8
       },
@@ -430,7 +776,7 @@
       "title": "Longhorn Actual Size by PVC",
       "gridPos": {
         "x": 16,
-        "y": 6,
+        "y": 19,
         "w": 8,
         "h": 8
       },
@@ -461,7 +807,8 @@
           "legendFormat": "{{pvc_namespace}}/{{pvc}}",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Compare with filesystem usage to spot volumes needing Trim Filesystem."
     },
     {
       "id": 202,
@@ -469,7 +816,7 @@
       "title": "SeaweedFS & Backing Disks",
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 27,
         "w": 24,
         "h": 1
       },
@@ -479,10 +826,10 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "SeaweedFS Volumes per Node",
+      "title": "SeaweedFS Volumes per Node (used vs max)",
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 28,
         "w": 8,
         "h": 8
       },
@@ -526,7 +873,7 @@
       "title": "SeaweedFS Disk Usage",
       "gridPos": {
         "x": 8,
-        "y": 15,
+        "y": 28,
         "w": 8,
         "h": 8
       },
@@ -565,7 +912,7 @@
       "title": "Backing Filesystems Free",
       "gridPos": {
         "x": 16,
-        "y": 15,
+        "y": 28,
         "w": 8,
         "h": 8
       },
@@ -599,12 +946,131 @@
       ]
     },
     {
+      "id": 205,
+      "type": "row",
+      "title": "SMART Health (SATA & NVMe)",
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "SATA Pre-Failure Attributes (raw)",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 14,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "smartctl_device_attribute{attribute_name=~\"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable\",attribute_value_type=\"raw\"}",
+          "refId": "A",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "NVMe Critical Warning & Media Errors",
+      "gridPos": {
+        "x": 14,
+        "y": 37,
+        "w": 10,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "smartctl_device_critical_warning or smartctl_device_media_errors",
+          "refId": "A",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
       "id": 203,
       "type": "row",
       "title": "Storage Logs",
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 44,
         "w": 24,
         "h": 1
       },
@@ -617,7 +1083,7 @@
       "title": "Longhorn & SeaweedFS Error Logs",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 45,
         "w": 24,
         "h": 9
       },
@@ -632,7 +1098,7 @@
       },
       "targets": [
         {
-          "expr": "error AND (kubernetes.pod_namespace:\"longhorn-system\" OR kubernetes.pod_namespace:\"seaweedfs\") | limit 100",
+          "expr": "(error NOT \"no error\" NOT \"error=nil\" NOT \"errors: 0\") AND (kubernetes.pod_namespace:\"longhorn-system\" OR kubernetes.pod_namespace:\"seaweedfs\") | sort by (_time) desc | limit 100",
           "refId": "A"
         }
       ]
