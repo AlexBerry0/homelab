@@ -207,6 +207,11 @@
           url: "{{HOMEPAGE_VAR_GRAFANA_API}}"
           username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
           password: "{{HOMEPAGE_FILE_GRAFANA_PASSWORD}}"
+    - Gatus:
+        icon: gatus.svg
+        href: "{{HOMEPAGE_VAR_GATUS_URL}}"
+        description: Out-of-band watchdog (gateway)
+        siteMonitor: "{{HOMEPAGE_VAR_GATUS_API}}/health"
     - Cluster:
         icon: mdi-kubernetes
         href: "{{HOMEPAGE_VAR_GRAFANA_URL}}"

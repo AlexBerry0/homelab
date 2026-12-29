@@ -168,6 +168,10 @@ spec:
               value: "https://flat.home.alex-berry.net"
             - name: HOMEPAGE_VAR_AUTH_URL
               value: "https://auth.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_GATUS_URL
+              value: "https://gatus.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_GATUS_API
+              value: "http://gatus.monitoring.svc.cluster.local:8085"
             - name: HOMEPAGE_VAR_AUTH_API
               value: "http://authelia.auth.svc.cluster.local"
             - name: HOMEPAGE_VAR_METRIC7_LABEL
