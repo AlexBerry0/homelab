@@ -5,7 +5,7 @@
     ../../modules/base.nix
     ../../modules/monitoring.nix
     ../../modules/break-glass.nix
-    # ../../modules/gateway-watchdog.nix
+    ../../modules/gateway-watchdog.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
