@@ -327,7 +327,7 @@ kind: Ingress
 metadata:
   name: admin-page
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: dashboards-lab-only@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: dashboards-lab-only@kubernetescrd,dashboards-authelia-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   # HTTPS via Traefik's default certificate (*.home wildcard, cert-manager).

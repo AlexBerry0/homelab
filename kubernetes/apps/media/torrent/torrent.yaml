@@ -389,6 +389,8 @@ kind: Ingress
 metadata:
   name: qbittorrent
   namespace: media
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: media-authelia-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
@@ -411,6 +413,8 @@ kind: Ingress
 metadata:
   name: prowlarr
   namespace: media
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: media-authelia-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
@@ -455,6 +459,8 @@ kind: Ingress
 metadata:
   name: sonarr
   namespace: media
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: media-authelia-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

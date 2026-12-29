@@ -147,6 +147,7 @@ metadata:
   namespace: adguard
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: adguard-authelia-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

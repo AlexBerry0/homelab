@@ -7,6 +7,7 @@ namespace: dashboards
 
 resources:
   - ./admin-page.yaml
+  - ./authelia-middleware.yaml
 
 configMapGenerator:
   - name: admin-page-config
