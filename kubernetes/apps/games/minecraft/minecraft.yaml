@@ -66,7 +66,7 @@ spec:
                       - yoga6
       containers:
         - name: minecraft
-          image: itzg/minecraft-server:2026.12.1-java25
+          image: itzg/minecraft-server:2026.12.2-java25
           securityContext:
             allowPrivilegeEscalation: false
           env:
