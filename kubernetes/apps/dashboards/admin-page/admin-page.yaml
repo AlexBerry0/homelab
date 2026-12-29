@@ -115,7 +115,7 @@ spec:
             - name: HOMEPAGE_VAR_GRAFANA_API
               value: "http://grafana.monitoring.svc.cluster.local"
             - name: HOMEPAGE_VAR_ARGO_URL
-              value: "http://localhost:8080"
+              value: "https://argocd.home.alex-berry.net"
             - name: HOMEPAGE_VAR_ARGO_API
               value: "http://argocd-server.argocd.svc.cluster.local"
             - name: HOMEPAGE_VAR_VM_API
@@ -166,6 +166,10 @@ spec:
               value: "http://copyparty.household.svc.cluster.local:3923"
             - name: HOMEPAGE_VAR_FLAT_URL
               value: "https://flat.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_AUTH_URL
+              value: "https://auth.home.alex-berry.net"
+            - name: HOMEPAGE_VAR_AUTH_API
+              value: "http://authelia.auth.svc.cluster.local"
             - name: HOMEPAGE_VAR_METRIC7_LABEL
               value: "Media HDD free"
             - name: HOMEPAGE_VAR_METRIC7_QUERY

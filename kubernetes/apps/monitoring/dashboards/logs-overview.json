@@ -18,7 +18,7 @@
     }
   ],
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "time": {
     "from": "now-6h",
@@ -274,6 +274,32 @@
       "targets": [
         {
           "expr": "(kubernetes.pod_namespace:\"adguard\" OR kubernetes.container_name:\"mealie-tidy\") (error OR warn OR fail) | sort by (_time) desc | limit 100",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "logs",
+      "title": "Authelia (SSO Logins & Errors)",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "VictoriaLogs"
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "expr": "kubernetes.pod_namespace:\"auth\" | sort by (_time) desc | limit 100",
           "refId": "A"
         }
       ]

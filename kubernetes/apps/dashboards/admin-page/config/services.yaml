@@ -156,6 +156,14 @@
               format: { type: number, options: { maximumFractionDigits: 0 } }
 
 - Platform:
+    - Authelia:
+        icon: authelia.svg
+        href: "{{HOMEPAGE_VAR_AUTH_URL}}"
+        description: SSO & 2FA portal
+        namespace: auth
+        app: authelia
+        podSelector: app.kubernetes.io/name=authelia
+        siteMonitor: "{{HOMEPAGE_VAR_AUTH_API}}/api/health"
     - Argo CD:
         icon: argo-cd.svg
         href: "{{HOMEPAGE_VAR_ARGO_URL}}"
