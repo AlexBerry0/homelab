@@ -34,6 +34,14 @@ spec:
                   - targets: ["10.0.0.1:9100"]
                     labels:
                       node: gateway
+              - job_name: gateway-restic
+                static_configs:
+                  - targets: ["10.0.0.1:8000"]
+                    labels:
+                      node: gateway
+              - job_name: cert-manager
+                static_configs:
+                  - targets: ["cert-manager.cert-manager.svc.cluster.local:9402"]
               - job_name: smartctl
                 static_configs:
                   - targets: ["10.0.0.1:9633"]

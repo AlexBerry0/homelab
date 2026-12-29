@@ -5,6 +5,7 @@
     ../../modules/base.nix
     ../../modules/monitoring.nix
     ../../modules/break-glass.nix
+    # ../../modules/gateway-watchdog.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -38,6 +39,7 @@
       };
       extraInputRules = ''
         iifname "lan0" ip saddr 10.0.0.10 tcp dport { 9100, 9633 } accept
+        iifname "lan0" ip saddr { 10.0.0.10, 10.0.0.12, 10.0.0.13 } tcp dport { 8000, 19532 } accept
       '';
       extraForwardRules = ''
         iifname "tailscale0" oifname "lan0" ip daddr 10.0.0.0/24 accept
@@ -114,6 +116,20 @@
     useRoutingFeatures = "server";
     openFirewall = false;
     extraSetFlags = ["--advertise-routes=10.0.0.0/24"];
+  };
+
+  services.journald.remote = {
+    enable = true;
+    port = 19532;
+  };
+
+  services.restic.server = {
+    enable = true;
+    dataDir = "/var/lib/restic-server";
+    listenAddress = "8000";
+    appendOnly = true;
+    prometheus = true;
+    extraFlags = ["--no-auth"];
   };
 
   services.logind.settings.Login = {

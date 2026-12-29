@@ -50,12 +50,26 @@
   services.k3s.nodeIP = "10.0.0.10";
   services.k3s.nodeLabel = ["svccontroller.k3s.cattle.io/enablelb=true"];
 
+  sops.secrets.k3s_token = {
+    sopsFile = ../../secrets/k3s.yaml;
+  };
+  # services.k3s.tokenFile = config.sops.secrets.k3s_token.path;
+
   # Laptop as a server: keep running with the lid shut, hold the battery at ~60%.
   services.logind.settings.Login = {
     HandleLidSwitch = "ignore";
     HandleLidSwitchExternalPower = "ignore";
     HandleLidSwitchDocked = "ignore";
   };
+
+  systemd.watchdog = {
+    device = "/dev/watchdog0";
+    runtimeTime = "60s";
+    rebootTime = "5min";
+  };
+  boot.kernel.sysctl."kernel.sysrq" = 1;
+
+  boot.kernelParams = ["processor.max_cstate=5"];
   systemd.network.networks."40-lan0".networkConfig.IgnoreCarrierLoss = true;
   services.udev.extraRules = ''
     SUBSYSTEM=="power_supply", KERNEL=="BAT1", ACTION=="add|change", ATTR{charge_types}=="[[]Standard]*", ATTR{charge_types}="Long_Life"

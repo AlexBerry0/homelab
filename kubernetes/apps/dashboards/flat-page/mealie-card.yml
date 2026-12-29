@@ -1,8 +1,7 @@
 # "Tonight": tonight's dinner and the shopping-list count, from Mealie.
 #
-# Not loaded yet. Glance reads this file only through the `$include` line in
-# glance.yml, which stays commented out until the token exists: a missing
-# token file stops Glance from starting at all, not just this card.
+# Active: loaded via `$include: mealie-card.yml` in glance.yml.
+# Note: a missing mealie-token file stops Glance from starting at all.
 #
 # To turn it on:
 #   1. In Mealie, create a non-admin user "flat-page" in the same household,
