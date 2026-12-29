@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gatus
+  namespace: monitoring
+spec:
+  ports:
+    - name: http
+      port: 8085
+      targetPort: 8085
+      protocol: TCP
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: gatus-1
+  namespace: monitoring
+  labels:
+    kubernetes.io/service-name: gatus
+addressType: IPv4
+ports:
+  - name: http
+    port: 8085
+    protocol: TCP
+endpoints:
+  - addresses:
+      - 10.0.0.1
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gatus
+  namespace: monitoring
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - gatus.home.alex-berry.net
+  rules:
+    - host: gatus.home.alex-berry.net
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: gatus
+                port:
+                  number: 8085

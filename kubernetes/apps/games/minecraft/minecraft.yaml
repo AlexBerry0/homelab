@@ -99,6 +99,10 @@ spec:
               value: "FALSE"
             - name: MOTD
               value: "Homelab"
+            - name: ENABLE_RCON
+              value: "TRUE"
+            - name: RCON_PASSWORD_FILE
+              value: /run/secrets/mc-backup/RCON_PASSWORD
           ports:
             - name: java
               containerPort: 25565
@@ -124,10 +128,56 @@ spec:
           volumeMounts:
             - name: minecraft-data
               mountPath: /data
+            - name: mc-backup-secret
+              mountPath: /run/secrets/mc-backup
+              readOnly: true
+        - name: mc-backup
+          image: itzg/mc-backup:2026.12.4
+          env:
+            - name: BACKUP_METHOD
+              value: restic
+            - name: RESTIC_REPOSITORY
+              value: rest:http://10.0.0.1:8000/minecraft
+            - name: RESTIC_PASSWORD_FILE
+              value: /run/secrets/mc-backup/RESTIC_PASSWORD
+            - name: RCON_HOST
+              value: "127.0.0.1"
+            - name: RCON_PORT
+              value: "25575"
+            - name: RCON_PASSWORD_FILE
+              value: /run/secrets/mc-backup/RCON_PASSWORD
+            - name: BACKUP_INTERVAL
+              value: 6h
+            - name: PAUSE_IF_NO_PLAYERS
+              value: "true"
+            - name: ENABLE_SAVE_ALL
+              value: "true"
+            - name: ENABLE_SYNC
+              value: "true"
+            - name: PRUNE_BACKUPS_DAYS
+              value: "0"
+            - name: EXCLUDES
+              value: "logs/*,cache/*,*.jar,*.tmp"
+          volumeMounts:
+            - name: minecraft-data
+              mountPath: /data
+              readOnly: true
+            - name: mc-backup-secret
+              mountPath: /run/secrets/mc-backup
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
       volumes:
         - name: minecraft-data
           persistentVolumeClaim:
             claimName: minecraft-data-lh
+        - name: mc-backup-secret
+          secret:
+            secretName: minecraft-backup-secret
 ---
 apiVersion: v1
 kind: Service

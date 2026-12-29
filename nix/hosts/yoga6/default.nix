@@ -1,4 +1,4 @@
-{...}: {
+{config, ...}: {
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
@@ -53,7 +53,7 @@
   sops.secrets.k3s_token = {
     sopsFile = ../../secrets/k3s.yaml;
   };
-  # services.k3s.tokenFile = config.sops.secrets.k3s_token.path;
+  services.k3s.tokenFile = config.sops.secrets.k3s_token.path;
 
   # Laptop as a server: keep running with the lid shut, hold the battery at ~60%.
   services.logind.settings.Login = {
