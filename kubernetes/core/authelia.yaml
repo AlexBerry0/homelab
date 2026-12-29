@@ -81,7 +81,7 @@ spec:
             oidc:
               enabled: true
               hmac_secret:
-                path: /secrets/identity_providers.oidc.hmac.key
+                path: /secrets/internal/identity_providers.oidc.hmac.key
               claims_policies:
                 grafana:
                   id_token:
@@ -106,12 +106,12 @@ spec:
                   algorithm: RS256
                   use: sig
                   key:
-                    path: /secrets/oidc.jwk.RS256.pem
+                    path: /secrets/internal/oidc.jwk.RS256.pem
               clients:
                 - client_id: grafana
                   client_name: Grafana
                   client_secret:
-                    path: /secrets/oidc.client.grafana.hash
+                    path: /secrets/internal/oidc.client.grafana.hash
                   public: false
                   authorization_policy: two_factor
                   claims_policy: grafana
@@ -129,7 +129,7 @@ spec:
                 - client_id: argocd
                   client_name: Argo CD
                   client_secret:
-                    path: /secrets/oidc.client.argocd.hash
+                    path: /secrets/internal/oidc.client.argocd.hash
                   public: false
                   authorization_policy: two_factor
                   claims_policy: argocd
@@ -147,7 +147,7 @@ spec:
                 - client_id: radarr
                   client_name: Radarr
                   client_secret:
-                    path: /secrets/oidc.client.radarr.hash
+                    path: /secrets/internal/oidc.client.radarr.hash
                   public: false
                   authorization_policy: two_factor
                   claims_policy: radarr
