@@ -62,10 +62,10 @@
     HandleLidSwitchDocked = "ignore";
   };
 
-  systemd.watchdog = {
-    device = "/dev/watchdog0";
-    runtimeTime = "60s";
-    rebootTime = "5min";
+  systemd.settings.Manager = {
+    WatchdogDevice = "/dev/watchdog0";
+    RuntimeWatchdogSec = "60s";
+    RebootWatchdogSec = "5min";
   };
   boot.kernel.sysctl."kernel.sysrq" = 1;
 

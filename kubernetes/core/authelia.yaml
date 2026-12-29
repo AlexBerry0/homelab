@@ -1,0 +1,93 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: authelia
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "https://charts.authelia.com"
+    chart: authelia
+    targetRevision: 0.11.23
+    helm:
+      valuesObject:
+        pod:
+          kind: Deployment
+          replicas: 1
+          strategy:
+            type: Recreate
+          selectors:
+            nodeSelector:
+              kubernetes.io/hostname: yoga6
+          resources:
+            requests:
+              cpu: 20m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          extraVolumes:
+            - name: users-db
+              secret:
+                secretName: authelia-secrets
+                items:
+                  - key: users_database.yml
+                    path: users_database.yml
+          extraVolumeMounts:
+            - name: users-db
+              mountPath: /secrets/users_database.yml
+              subPath: users_database.yml
+              readOnly: true
+        service:
+          port: 80
+        ingress:
+          enabled: true
+          className: traefik
+          annotations:
+            traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          tls:
+            enabled: true
+            secret: home-wildcard-tls
+        persistence:
+          enabled: true
+          existingClaim: authelia-data-lh
+        secret:
+          existingSecret: authelia-secrets
+        configMap:
+          theme: dark
+          session:
+            cookies:
+              - domain: home.alex-berry.net
+                subdomain: auth
+                default_redirection_url: https://admin.home.alex-berry.net
+          authentication_backend:
+            password_reset:
+              disable: true
+            file:
+              enabled: true
+              path: /secrets/users_database.yml
+          storage:
+            local:
+              enabled: true
+              path: /config/db.sqlite3
+          notifier:
+            filesystem:
+              enabled: true
+              filename: /config/notification.txt
+          access_control:
+            default_policy: deny
+            rules:
+              - domain:
+                  - "*.home.alex-berry.net"
+                policy: two_factor
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: auth
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
