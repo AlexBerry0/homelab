@@ -58,7 +58,7 @@ spec:
               mountPath: /transcode
       containers:
         - name: jellyfin
-          image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls65
+          image: ghcr.io/linuxserver/jellyfin:12.4ubu2604-ls66
           resources:
             requests:
               memory: "512Mi"
