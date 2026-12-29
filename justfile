@@ -39,11 +39,11 @@ check-helm:
     done
 
 check-secrets:
-    find nix/secrets kubernetes -type f \( -name '*.enc.yaml' -o -path 'nix/secrets/*.yaml' \) | sort | while read -r f; do \
+    find nix/secrets kubernetes -type f \( -name '*.enc.yaml' -o -name '*.enc.yml' -o -path 'nix/secrets/*.yaml' \) | sort | while read -r f; do \
       status="$(sops filestatus "$f" | yq -p json -r '.encrypted')"; \
       if [ "$status" != "true" ]; then echo "NOT ENCRYPTED: $f"; exit 1; fi; \
     done
-    bad="$(find kubernetes -type f \( -name '*.yaml' -o -name '*.yml' \) ! -name '*.enc.yaml' -print0 | sort -z | xargs -0 yq eval-all -r 'select(tag == "!!map" and .kind == "Secret") | filename' | sort -u || true)"; if [ -n "$bad" ]; then echo "PLAINTEXT SECRET MANIFESTS: $bad"; exit 1; fi
+    bad="$(find kubernetes -type f \( -name '*.yaml' -o -name '*.yml' \) ! -name '*.enc.yaml' ! -name '*.enc.yml' -print0 | sort -z | xargs -0 yq eval-all -r 'select(tag == "!!map" and .kind == "Secret") | filename' | sort -u || true)"; if [ -n "$bad" ]; then echo "PLAINTEXT SECRET MANIFESTS: $bad"; exit 1; fi
     gitleaks detect --no-banner --redact --source . --config .gitleaks.toml
 
 check-renovate:

@@ -38,6 +38,8 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      nodeSelector:
+        kubernetes.io/hostname: desktop1
       initContainers:
         - name: init-transcode
           image: busybox:1.37
@@ -61,8 +63,10 @@ spec:
             requests:
               memory: "512Mi"
               cpu: "200m"
+              gpu.intel.com/i915: 1
             limits:
               memory: "2Gi"
+              gpu.intel.com/i915: 1
           ports:
             - containerPort: 8096
           readinessProbe:

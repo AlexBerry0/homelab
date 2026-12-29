@@ -44,6 +44,34 @@ spec:
                         severity: critical
                       annotations:
                         summary: "Gateway restic rest-server is unreachable"
+                    - alert: SeaweedFSFilerMetaMissing
+                      expr: absent(seaweedfs_filer_meta_last_success_timestamp_seconds)
+                      for: 15m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "No SeaweedFS filer metadata backup timestamp reported"
+                    - alert: EtcdSnapshotMissing
+                      expr: absent(etcd_last_snapshot_timestamp_seconds)
+                      for: 15m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "No etcd snapshot timestamp metric reported"
+                    - alert: SmartctlTargetDown
+                      expr: up{job="smartctl"} == 0
+                      for: 5m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "smartctl_exporter is unreachable on {{ $labels.node }}"
+                    - alert: CertManagerTargetDown
+                      expr: up{job="cert-manager"} == 0
+                      for: 5m
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: "cert-manager metrics endpoint is unreachable"
                     - alert: CronJobFailed
                       expr: kube_job_status_failed{service="kube-state-metrics"} > 0
                       for: 5m

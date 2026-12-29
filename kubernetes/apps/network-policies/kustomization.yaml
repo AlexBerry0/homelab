@@ -10,3 +10,4 @@ resources:
   - ./adguard.yaml
   - ./games.yaml
   - ./longhorn.yaml
+  - ./seaweedfs.yaml

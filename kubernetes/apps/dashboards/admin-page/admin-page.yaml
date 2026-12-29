@@ -238,8 +238,6 @@ spec:
               value: /run/secrets/admin-page/prowlarr-key
             - name: HOMEPAGE_FILE_QBIT_PASSWORD
               value: /run/secrets/admin-page/qbit-password
-            - name: HOMEPAGE_FILE_GLUETUN_KEY
-              value: /run/secrets/admin-page/gluetun-key
             - name: HOMEPAGE_FILE_ARGO_KEY
               value: /run/secrets/admin-page/argo-key
             - name: HOMEPAGE_FILE_GRAFANA_PASSWORD
