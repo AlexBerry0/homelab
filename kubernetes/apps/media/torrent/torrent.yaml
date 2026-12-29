@@ -95,6 +95,10 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      hostAliases:
+        - ip: "10.43.246.95"
+          hostnames:
+            - "auth.home.alex-berry.net"
       dnsConfig:
         options:
           - name: ndots
@@ -168,6 +172,8 @@ spec:
                   key: wireguard_preshared_key
             - name: FIREWALL_INPUT_PORTS
               value: "8080,7878,8989,9696"
+            - name: FIREWALL_OUTBOUND_SUBNETS
+              value: "10.43.246.95/32"
             - name: WIREGUARD_ENDPOINT_PORT
               value: "1637"
             - name: WIREGUARD_MTU
