@@ -42,7 +42,7 @@ spec:
         kubernetes.io/hostname: desktop1
       initContainers:
         - name: init-transcode
-          image: busybox:1.37
+          image: busybox:1.38
           command: ["sh", "-c", "chown 1000:1000 /transcode && chmod 0775 /transcode"]
           securityContext:
             runAsUser: 0
