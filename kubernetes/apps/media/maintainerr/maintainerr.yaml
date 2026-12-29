@@ -98,6 +98,7 @@ metadata:
   namespace: media
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: media-authelia-forward-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

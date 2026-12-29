@@ -4,6 +4,7 @@ namespace: longhorn-system
 
 resources:
   - ./backup-config.yaml
+  - ./authelia-middleware.yaml
 
 generators:
   - ./secret-generator.yaml
