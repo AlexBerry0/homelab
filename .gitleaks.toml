@@ -10,3 +10,9 @@ paths = [
   '^nix/secrets/.*\.yaml$',
   '^\.sops\.yaml$',
 ]
+
+[[allowlists]]
+description = "Authelia JWKS Secret key selector is not secret material"
+condition = "AND"
+paths = ['^kubernetes/core/authelia\.yaml$']
+regexes = ['^oidc\.jwk\.RS256\.pem$']
