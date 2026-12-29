@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
@@ -107,7 +111,7 @@
     port = 9100;
     enabledCollectors = ["systemd"];
     extraFlags = [
-      "--collector.systemd.unit-include=(dnsmasq|tailscaled|sshd|systemd-networkd|smartd|prometheus-smartctl-exporter|prometheus-node-exporter)\\.service"
+      "--collector.systemd.unit-include=(dnsmasq|tailscaled|sshd|systemd-networkd|smartd|prometheus-smartctl-exporter|prometheus-node-exporter|gatus|restic-rest-server|systemd-journal-remote)\\.service"
     ];
     openFirewall = false;
   };
@@ -121,6 +125,17 @@
   services.journald.remote = {
     enable = true;
     port = 19532;
+    settings.Remote = {
+      MaxUse = "5G";
+      KeepFree = "20G";
+    };
+  };
+
+  sops.secrets.restic_htpasswd = {
+    sopsFile = ../../secrets/restic-server.yaml;
+    owner = "restic";
+    group = "restic";
+    mode = "0400";
   };
 
   services.restic.server = {
@@ -128,8 +143,10 @@
     dataDir = "/var/lib/restic-server";
     listenAddress = "8000";
     appendOnly = true;
+    privateRepos = true;
+    htpasswd-file = config.sops.secrets.restic_htpasswd.path;
     prometheus = true;
-    extraFlags = ["--no-auth"];
+    extraFlags = ["--prometheus-no-auth"];
   };
 
   services.logind.settings.Login = {

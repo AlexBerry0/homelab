@@ -11,25 +11,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-traefik-to-household
-  namespace: household
-spec:
-  podSelector: {}
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-      ports:
-        - port: 9000
-        - port: 8123
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-cloudflared-to-mealie
+  name: allow-to-mealie
   namespace: household
 spec:
   podSelector:
@@ -41,24 +23,47 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: traefik
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: edge
           podSelector:
             matchLabels:
               app: cloudflared
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dashboards
+          podSelector:
+            matchLabels:
+              app: admin-page
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dashboards
+          podSelector:
+            matchLabels:
+              app: flat-page
+        - podSelector:
+            matchLabels:
+              app: mealie-tidy
       ports:
         - port: 9000
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-dashboards-to-household
+  name: allow-to-homeassistant
   namespace: household
 spec:
-  podSelector: {}
+  podSelector:
+    matchLabels:
+      app: homeassistant
   policyTypes:
     - Ingress
   ingress:
     - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: dashboards
@@ -66,26 +71,42 @@ spec:
             matchLabels:
               app: admin-page
       ports:
-        - port: 9000
         - port: 8123
-        - port: 3923
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-copyparty
+  namespace: household
+spec:
+  podSelector:
+    matchLabels:
+      app: copyparty
+  policyTypes:
+    - Ingress
+  ingress:
     - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: dashboards
           podSelector:
             matchLabels:
-              app: flat-page
+              app: admin-page
       ports:
-        - port: 9000
+        - port: 3923
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-mealie-tidy-internal
+  name: allow-mealie-to-tidy
   namespace: household
 spec:
-  podSelector: {}
+  podSelector:
+    matchLabels:
+      app: mealie-tidy
   policyTypes:
     - Ingress
   ingress:
@@ -95,12 +116,6 @@ spec:
               app: mealie
       ports:
         - port: 8080
-    - from:
-        - podSelector:
-            matchLabels:
-              app: mealie-tidy
-      ports:
-        - port: 9000
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -140,22 +155,3 @@ spec:
               - 10.0.0.0/8
               - 172.16.0.0/12
               - 192.168.0.0/16
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-traefik-to-copyparty
-  namespace: household
-spec:
-  podSelector:
-    matchLabels:
-      app: copyparty
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-      ports:
-        - port: 3923

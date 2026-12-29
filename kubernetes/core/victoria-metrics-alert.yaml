@@ -37,6 +37,13 @@ spec:
                         severity: critical
                       annotations:
                         summary: "Gateway node-exporter is unreachable"
+                    - alert: GatewayResticDown
+                      expr: up{job="gateway-restic"} == 0
+                      for: 5m
+                      labels:
+                        severity: critical
+                      annotations:
+                        summary: "Gateway restic rest-server is unreachable"
                     - alert: CronJobFailed
                       expr: kube_job_status_failed{service="kube-state-metrics"} > 0
                       for: 5m

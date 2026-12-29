@@ -32,6 +32,9 @@ spec:
         app: minecraft
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       tolerations:
         - key: homelab/wol
           operator: Exists
@@ -64,6 +67,8 @@ spec:
       containers:
         - name: minecraft
           image: itzg/minecraft-server:2026.12.1-java25
+          securityContext:
+            allowPrivilegeEscalation: false
           env:
             - name: EULA
               value: "TRUE"
@@ -133,6 +138,8 @@ spec:
               readOnly: true
         - name: mc-backup
           image: itzg/mc-backup:2026.12.4
+          securityContext:
+            allowPrivilegeEscalation: false
           env:
             - name: BACKUP_METHOD
               value: restic
@@ -156,6 +163,16 @@ spec:
               value: "true"
             - name: PRUNE_BACKUPS_DAYS
               value: "0"
+            - name: RESTIC_REST_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: minecraft-backup-secret
+                  key: RESTIC_REST_USERNAME
+            - name: RESTIC_REST_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: minecraft-backup-secret
+                  key: RESTIC_REST_PASSWORD
             - name: EXCLUDES
               value: "logs/*,cache/*,*.jar,*.tmp"
           volumeMounts:

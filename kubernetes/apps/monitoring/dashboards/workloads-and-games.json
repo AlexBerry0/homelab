@@ -543,7 +543,7 @@
           "uid": "VictoriaMetrics"
         },
         "query": {
-          "query": "label_values(kube_pod_info, namespace)",
+          "query": "label_values(kube_pod_info, exported_namespace)",
           "refId": "StandardVariableQuery"
         },
         "refresh": 1,

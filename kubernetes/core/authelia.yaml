@@ -76,6 +76,90 @@ spec:
             filesystem:
               enabled: true
               filename: /config/notification.txt
+          identity_providers:
+            oidc:
+              enabled: true
+              hmac_secret:
+                path: /secrets/identity_providers.oidc.hmac.key
+              claims_policies:
+                grafana:
+                  id_token:
+                    - rat
+                    - groups
+                    - email
+                    - preferred_username
+                    - name
+                argocd:
+                  id_token:
+                    - groups
+                    - email
+                    - preferred_username
+                    - name
+                radarr:
+                  id_token:
+                    - email
+                    - preferred_username
+                    - name
+              jwks:
+                - key_id: homelab-rs256
+                  algorithm: RS256
+                  use: sig
+                  key:
+                    path: /secrets/oidc.jwk.RS256.pem
+              clients:
+                - client_id: grafana
+                  client_name: Grafana
+                  client_secret:
+                    path: /secrets/oidc.client.grafana.hash
+                  public: false
+                  authorization_policy: two_factor
+                  claims_policy: grafana
+                  require_pkce: true
+                  pkce_challenge_method: S256
+                  redirect_uris:
+                    - https://grafana.home.alex-berry.net/login/generic_oauth
+                  scopes:
+                    - openid
+                    - profile
+                    - email
+                    - groups
+                  userinfo_signed_response_alg: none
+                  token_endpoint_auth_method: client_secret_basic
+                - client_id: argocd
+                  client_name: Argo CD
+                  client_secret:
+                    path: /secrets/oidc.client.argocd.hash
+                  public: false
+                  authorization_policy: two_factor
+                  claims_policy: argocd
+                  require_pkce: true
+                  pkce_challenge_method: S256
+                  redirect_uris:
+                    - https://argocd.home.alex-berry.net/auth/callback
+                  scopes:
+                    - openid
+                    - profile
+                    - email
+                    - groups
+                  userinfo_signed_response_alg: none
+                  token_endpoint_auth_method: client_secret_basic
+                - client_id: radarr
+                  client_name: Radarr
+                  client_secret:
+                    path: /secrets/oidc.client.radarr.hash
+                  public: false
+                  authorization_policy: two_factor
+                  claims_policy: radarr
+                  require_pkce: true
+                  pkce_challenge_method: S256
+                  redirect_uris:
+                    - https://radarr.home.alex-berry.net/signin-oidc
+                  scopes:
+                    - openid
+                    - profile
+                    - email
+                  userinfo_signed_response_alg: none
+                  token_endpoint_auth_method: client_secret_basic
           access_control:
             default_policy: deny
             rules:

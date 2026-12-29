@@ -826,8 +826,8 @@
       },
       "targets": [
         {
-          "expr": "count by (namespace) (kube_pod_info)",
-          "legendFormat": "{{namespace}}",
+          "expr": "count by (exported_namespace) (kube_pod_info)",
+          "legendFormat": "{{exported_namespace}}",
           "refId": "A"
         }
       ]

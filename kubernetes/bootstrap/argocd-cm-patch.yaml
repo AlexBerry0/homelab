@@ -5,3 +5,58 @@ metadata:
 data:
   kustomize.buildOptions: "--enable-alpha-plugins --enable-exec"
   accounts.homepage: apiKey
+  url: https://argocd.home.alex-berry.net
+  oidc.config: |
+    name: Authelia
+    issuer: https://auth.home.alex-berry.net
+    clientID: argocd
+    clientSecret: $argocd-oidc-secret:clientSecret
+    requestedScopes: ["openid", "profile", "email", "groups"]
+    enablePKCEAuthentication: true
+  resource.exclusions: |
+    - apiGroups:
+      - ""
+      kinds:
+      - Endpoints
+    - apiGroups:
+      - coordination.k8s.io
+      kinds:
+      - Lease
+    - apiGroups:
+      - authentication.k8s.io
+      - authorization.k8s.io
+      kinds:
+      - SelfSubjectReview
+      - TokenReview
+      - LocalSubjectAccessReview
+      - SelfSubjectAccessReview
+      - SelfSubjectRulesReview
+      - SubjectAccessReview
+    - apiGroups:
+      - certificates.k8s.io
+      kinds:
+      - CertificateSigningRequest
+    - apiGroups:
+      - cert-manager.io
+      kinds:
+      - CertificateRequest
+    - apiGroups:
+      - cilium.io
+      kinds:
+      - CiliumIdentity
+      - CiliumEndpoint
+      - CiliumEndpointSlice
+    - apiGroups:
+      - kyverno.io
+      - reports.kyverno.io
+      - wgpolicyk8s.io
+      kinds:
+      - PolicyReport
+      - ClusterPolicyReport
+      - EphemeralReport
+      - ClusterEphemeralReport
+      - AdmissionReport
+      - ClusterAdmissionReport
+      - BackgroundScanReport
+      - ClusterBackgroundScanReport
+      - UpdateRequest

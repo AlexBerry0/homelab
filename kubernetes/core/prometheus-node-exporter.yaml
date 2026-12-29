@@ -16,7 +16,7 @@ spec:
         extraArgs:
           - --collector.textfile.directory=/host/textfile
           - --collector.systemd
-          - --collector.systemd.unit-include=(k3s|restic-backups-r2|sshd|systemd-networkd|smartd|prometheus-smartctl-exporter)\.service
+          - --collector.systemd.unit-include=(k3s|restic-backups-r2|sshd|systemd-networkd|smartd|prometheus-smartctl-exporter|iscsid|systemd-journal-upload)\.service
         extraHostVolumeMounts:
           - name: textfile
             hostPath: /var/lib/node-exporter/textfile

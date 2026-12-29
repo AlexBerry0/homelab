@@ -92,6 +92,9 @@ spec:
         app: torrent
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       dnsConfig:
         options:
           - name: ndots
